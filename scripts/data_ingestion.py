@@ -4,7 +4,7 @@ import pandas as pd
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 
 def load_all_datasets(raw_dir=RAW_DIR):
-    csv_files = sorted(Path(raw_dir).glob("*.csv"))
+    csv_files = sorted(Path(raw_dir).glob("[0-9][0-9]_*.csv"))
     if not csv_files:
         raise FileNotFoundError(f"No CSV files found in {raw_dir}")
     datasets = {}
