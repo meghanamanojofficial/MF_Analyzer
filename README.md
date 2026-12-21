@@ -37,6 +37,12 @@ python scripts/run_queries.py    # runs sql/queries.sql and writes reports/sql_q
 
 The database file is not committed (`*.db` is in `.gitignore`). Rebuild it with `etl_pipeline.py`.
 
+## Day 3: Exploratory data analysis
+
+- `notebooks/03_eda_analysis.ipynb` (the brief's EDA_Analysis notebook) covers NAV and benchmark trends, AUM by AMC, SIP inflows, category heatmap, demographics, geography, folios, return correlations and sector allocation. It ends with 10 key findings.
+- 17 charts are exported as PNG to `reports/figures/day3/`, with interactive Plotly versions (`*_interactive.html`) of the NAV, SIP and folio charts.
+- Main data caveat: fund NAVs are uncorrelated with each other and with their benchmarks (r about 0), so the NAVs behave like independent simulations. See finding 6.
+
 ## Project structure
 
 ```
@@ -47,5 +53,5 @@ scripts/         Python scripts
 notebooks/       Jupyter notebooks
 sql/             SQL queries
 dashboard/       dashboard files
-reports/         reports
+reports/         reports, data dictionary, query results; figures/ holds exported charts
 ```
