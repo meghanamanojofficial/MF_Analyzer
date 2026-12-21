@@ -1,0 +1,41 @@
+amfi_code,scheme_name,sub_category,max_drawdown_pct,peak_date,trough_date,recovery_date,days_peak_to_trough,days_to_recover,given_max_drawdown_pct
+119599,SBI Small Cap Fund - Direct Plan - Growth,Small Cap,-52.5742,2023-01-17,2025-10-28,,725,,-24.78
+119095,Axis Small Cap Fund - Regular - Growth,Small Cap,-51.6778,2025-05-22,2026-05-11,,252,,-14.45
+101207,ABSL Small Cap Fund - Regular - Growth,Small Cap,-35.4469,2024-11-21,2026-05-11,,382,,-23.61
+149324,DSP Small Cap Fund - Regular - Growth,Small Cap,-31.1719,2024-05-03,2025-01-03,2025-06-13,175,115.0,-17.01
+119598,SBI Small Cap Fund - Regular Plan - Growth,Small Cap,-28.706,2024-08-28,2025-05-14,2025-09-29,185,98.0,-13.35
+102886,UTI Mid Cap Fund - Regular - Growth,Mid Cap,-28.0011,2025-01-07,2026-04-27,,339,,-13.43
+100016,HDFC Top 100 Fund - Regular Plan - Growth,Large Cap,-24.7344,2022-03-30,2022-09-15,2023-03-14,121,128.0,-17.41
+120842,Kotak Emerging Equity Fund - Regular - Growth,Mid Cap,-24.0035,2023-11-09,2024-10-17,2025-10-14,245,258.0,-21.92
+118634,Nippon India Small Cap Fund - Regular - Growth,Small Cap,-23.3449,2025-04-09,2026-02-20,2026-04-15,227,38.0,-30.87
+119093,Axis Bluechip Fund - Direct - Growth,Large Cap,-21.7514,2022-02-24,2023-05-22,2023-12-26,322,156.0,-17.4
+102887,UTI Flexi Cap Fund - Regular - Growth,Flexi Cap,-21.5398,2022-01-03,2022-07-04,2023-03-16,130,183.0,-12.14
+125498,HDFC Mid-Cap Opportunities Fund - Direct - Growth,Mid Cap,-21.1173,2025-04-04,2025-09-12,2026-02-18,115,113.0,-32.22
+119094,Axis Midcap Fund - Regular - Growth,Mid Cap,-20.9609,2022-04-14,2022-08-11,2023-01-17,85,113.0,-32.38
+120506,ICICI Pru Value Discovery Fund - Regular - Growth,Value,-19.8257,2023-03-31,2023-08-14,2024-01-11,96,108.0,-21.89
+118633,Nippon India Large Cap Fund - Direct - Growth,Large Cap,-18.6297,2023-10-30,2024-02-29,2024-07-26,88,106.0,-18.14
+120505,ICICI Pru Midcap Fund - Regular - Growth,Mid Cap,-18.1885,2024-10-24,2025-01-23,2025-03-07,65,31.0,-21.84
+120841,Kotak Bluechip Fund - Regular - Growth,Large Cap,-17.5736,2024-01-09,2025-02-14,2025-12-04,288,209.0,-17.86
+118632,Nippon India Large Cap Fund - Regular - Growth,Large Cap,-17.4141,2024-01-02,2024-07-19,2025-05-21,143,218.0,-16.07
+149323,DSP Midcap Fund - Regular - Growth,Mid Cap,-17.2481,2022-06-06,2022-10-24,2022-12-20,100,41.0,-26.99
+148569,Mirae Asset Tax Saver Fund - Regular - Growth,ELSS,-16.3967,2023-08-10,2023-10-20,2024-04-10,51,123.0,-22.62
+100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,Mid Cap,-16.2172,2022-03-11,2022-05-12,2022-07-27,44,54.0,-13.67
+148568,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Large & Mid Cap,-15.2726,2023-09-05,2024-01-24,2024-04-25,101,66.0,-33.15
+125497,HDFC Top 100 Fund - Direct Plan - Growth,Large Cap,-15.2,2023-12-22,2025-01-01,2025-04-16,268,75.0,-33.5
+119551,SBI Bluechip Fund - Regular Plan - Growth,Large Cap,-15.0124,2023-08-24,2024-02-05,2025-01-08,117,242.0,-21.7
+149322,DSP Top 100 Equity Fund - Regular - Growth,Large Cap,-14.8446,2022-01-03,2022-02-04,2022-05-17,24,72.0,-21.7
+119092,Axis Bluechip Fund - Regular - Growth,Large Cap,-14.4016,2023-10-12,2025-02-07,2025-12-31,346,233.0,-27.54
+120503,ICICI Pru Bluechip Fund - Regular - Growth,Large Cap,-13.8979,2023-09-19,2023-11-09,2024-03-11,37,87.0,-25.91
+120843,Kotak Flexicap Fund - Regular - Growth,Flexi Cap,-12.974,2022-03-07,2022-04-13,2022-09-22,27,116.0,-19.5
+120504,ICICI Pru Bluechip Fund - Direct - Growth,Large Cap,-12.5883,2022-10-04,2023-05-30,2023-07-11,170,30.0,-26.59
+119552,SBI Bluechip Fund - Direct Plan - Growth,Large Cap,-11.8035,2024-05-21,2024-09-02,2025-02-11,74,116.0,-24.43
+118635,Nippon India ETF Nifty 50 BeES,Index/ETF,-11.6506,2022-01-03,2022-06-09,2023-01-09,113,152.0,-26.75
+101206,ABSL Frontline Equity Fund - Regular - Growth,Large Cap,-11.2916,2023-04-24,2023-07-05,2023-09-28,52,61.0,-15.07
+148567,Mirae Asset Large Cap Fund - Regular - Growth,Large Cap,-11.2657,2023-07-11,2023-10-20,2024-02-21,73,88.0,-17.07
+102885,UTI Nifty 50 Index Fund - Regular - Growth,Index,-10.8599,2022-02-03,2022-03-29,2022-05-23,38,39.0,-24.42
+118636,Nippon India Gilt Securities Fund - Regular - Growth,Gilt,-8.3164,2023-02-09,2024-02-09,2024-11-01,261,190.0,-2.23
+119120,SBI Magnum Gilt Fund - Regular Plan - Growth,Gilt,-4.3287,2024-09-16,2025-04-01,2025-08-22,141,103.0,-2.3
+100025,HDFC Short Term Debt Fund - Regular - Growth,Short Duration,-4.3083,2023-05-23,2023-07-28,2024-01-30,48,132.0,-6.01
+101208,ABSL Liquid Fund - Regular - Growth,Liquid,-0.1622,2023-09-05,2023-09-12,2023-09-22,5,8.0,-3.66
+120844,Kotak Liquid Fund - Regular - Growth,Liquid,-0.1163,2024-04-12,2024-04-30,2024-05-03,12,3.0,-3.81
+120507,ICICI Pru Liquid Fund - Regular - Growth,Liquid,-0.0977,2025-10-16,2025-10-20,2025-10-24,2,4.0,-2.62

@@ -1,0 +1,7 @@
+sub_category,funds,best_fund,best_score,best_3yr_cagr,worst_fund,worst_score,worst_3yr_cagr
+Large Cap,14,ICICI Pru Bluechip (Dir),89.0,31.2,HDFC Top 100 (Reg),16.0,1.2
+Mid Cap,7,Axis Midcap (Reg),84.1,33.7,UTI Mid Cap (Reg),18.7,-0.7
+Small Cap,6,SBI Small Cap (Reg),60.5,25.6,Axis Small Cap (Reg),13.2,-11.3
+Liquid,3,ICICI Pru Liquid (Reg),52.1,7.1,ABSL Liquid (Reg),33.9,6.1
+Gilt,2,SBI Magnum Gilt (Reg),38.5,5.6,Nippon India Gilt Securities (Reg),35.1,3.9
+Flexi Cap,2,Kotak Flexicap (Reg),78.6,28.4,UTI Flexi Cap (Reg),57.1,24.5

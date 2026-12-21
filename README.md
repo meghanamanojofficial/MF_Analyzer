@@ -43,6 +43,19 @@ The database file is not committed (`*.db` is in `.gitignore`). Rebuild it with 
 - 17 charts are exported as PNG to `reports/figures/day3/`, with interactive Plotly versions (`*_interactive.html`) of the NAV, SIP and folio charts.
 - Main data caveat: fund NAVs are uncorrelated with each other and with their benchmarks (r about 0), so the NAVs behave like independent simulations. See finding 6.
 
+## Day 4: Fund performance analytics
+
+```bash
+python scripts/compute_metrics.py   # writes all metric CSVs to reports/performance/
+```
+
+- `scripts/compute_metrics.py` computes daily and annualised returns, 1-year, 3-year and since-start CAGR, Sharpe and Sortino (Rf 6.5%), OLS alpha and beta vs Nifty 100 and vs each fund's own benchmark, max drawdown with peak, trough and recovery dates, the composite scorecard, and tracking error.
+- `notebooks/04_performance_analytics.ipynb` explains each metric and covers best and worst funds per category, the benchmark comparison, a check against file 07, and 8 findings.
+- Outputs in `reports/performance/`: `returns_computed.csv`, `cagr_report.csv`, `sharpe_values.csv`, `sortino_values.csv`, `alpha_beta.csv`, `max_drawdown.csv`, `fund_scorecard.csv`, `tracking_error.csv` and `best_worst_by_category.csv`. Charts, including `benchmark_chart.png`, are in `reports/figures/day4/`.
+- Two caveats:
+  - The NAV history covers 4.4 years, so a 5-year CAGR can't be computed; since-start CAGR is used instead.
+  - Beta is about 0 for every fund, because the NAVs don't co-move with the indices, and file 07's metrics (other than volatility) don't match the NAV history. Computed metrics are used throughout.
+
 ## Project structure
 
 ```

@@ -1,0 +1,11 @@
+amfi_code,scheme_name,benchmark,fund_ann_return_3yr_pct,benchmark_ann_return_3yr_pct,tracking_error_pct,information_ratio
+120504,ICICI Pru Bluechip Fund - Direct - Growth,NIFTY50,30.6536,-8.6648,18.836,1.9125
+120504,ICICI Pru Bluechip Fund - Direct - Growth,NIFTY100,30.6536,8.4137,18.7312,1.0085
+148567,Mirae Asset Large Cap Fund - Regular - Growth,NIFTY50,32.4545,-8.6648,19.1817,1.9467
+148567,Mirae Asset Large Cap Fund - Regular - Growth,NIFTY100,32.4545,8.4137,18.7867,1.0756
+119094,Axis Midcap Fund - Regular - Growth,NIFTY50,33.3669,-8.6648,23.8793,1.6305
+119094,Axis Midcap Fund - Regular - Growth,NIFTY100,33.3669,8.4137,23.9658,0.9097
+100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,NIFTY50,31.2519,-8.6648,22.8081,1.6272
+100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,NIFTY100,31.2519,8.4137,22.4838,0.8887
+120505,ICICI Pru Midcap Fund - Regular - Growth,NIFTY50,30.5712,-8.6648,22.8311,1.609
+120505,ICICI Pru Midcap Fund - Regular - Growth,NIFTY100,30.5712,8.4137,23.2515,0.8431
