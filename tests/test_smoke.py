@@ -6,7 +6,9 @@ Uses only the standard library (unittest). Needs the outputs of
 Run: python -m unittest discover tests
 """
 import sys
+import os
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +22,7 @@ import advanced_analytics as aa  # noqa: E402
 import compute_metrics as cm  # noqa: E402
 import recommender  # noqa: E402
 import scheduled_nav_update as snu  # noqa: E402
+import weekly_email_report as wer  # noqa: E402
 from app import app  # noqa: E402
 
 
@@ -64,6 +67,35 @@ class TestNavMerge(unittest.TestCase):
     def test_merge_without_existing_file(self):
         new = pd.DataFrame({"date": pd.to_datetime(["2026-01-05"]), "nav": [12.0]})
         self.assertIs(snu.merge_nav(None, new), new)
+
+
+class TestWeeklyEmail(unittest.TestCase):
+    def setUp(self):
+        self.subject, self.html, self.text, self.chart = wer.build_report()
+
+    def test_report_content(self):
+        self.assertIn("Weekly performance report", self.html)
+        self.assertIn("cid:NAVCHART", self.html)
+        self.assertIn("Not investment advice", self.text)
+
+    def test_message_has_text_html_and_inline_chart(self):
+        msg = wer.build_message(self.subject, self.html, self.text, self.chart, "a@example.com", ["b@example.com"])
+        types = [part.get_content_type() for part in msg.walk()]
+        self.assertIn("text/plain", types)
+        self.assertIn("text/html", types)
+        self.assertIn("image/png", types)
+        html = msg.get_body(("html",)).get_content()
+        self.assertNotIn("cid:NAVCHART", html)
+
+    def test_send_uses_starttls_and_login(self):
+        env = {"SMTP_HOST": "smtp.example.com", "SMTP_PORT": "587", "SMTP_USER": "u", "SMTP_PASSWORD": "p"}
+        msg = wer.build_message(self.subject, self.html, self.text, self.chart, "a@example.com", ["b@example.com"])
+        with mock.patch.dict(os.environ, env), mock.patch("smtplib.SMTP") as smtp:
+            wer.send(msg)
+        server = smtp.return_value.__enter__.return_value
+        server.starttls.assert_called_once()
+        server.login.assert_called_once_with("u", "p")
+        server.send_message.assert_called_once_with(msg)
 
 
 class TestRecommender(unittest.TestCase):

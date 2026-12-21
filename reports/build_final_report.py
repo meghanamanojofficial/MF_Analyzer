@@ -217,7 +217,7 @@ def build():
                      ["Report, slides, documentation", "This report, 12 slides, READMEs", "reports/, README.md"]],
                     [6.3 * cm, 4 * cm, 6.7 * cm], align_right_from=9),
               Spacer(1, 0.3 * cm),
-              p("Bonus items completed: the Streamlit app, a scheduled weekday 8 PM IST live NAV update from mfapi.in (scripts/scheduled_nav_update.py, installed as a cron job), a Monte Carlo projection, a Markowitz efficient frontier, and a "
+              p("Bonus items completed: the Streamlit app, a scheduled weekday 8 PM IST live NAV update from mfapi.in (scripts/scheduled_nav_update.py, installed as a cron job), a weekly HTML performance email sent over SMTP (scripts/weekly_email_report.py), a Monte Carlo projection, a Markowitz efficient frontier, and a "
                 "Flask API with 7 JSON endpoints (asked for in the preboarding guide)."),
               p("Timeline", "h2"),
               table([["Day", "Focus", "Main outputs"],
@@ -436,7 +436,7 @@ def build():
                      ["D5 Interactive dashboard", "dashboard/app.py, POWERBI_SPEC.md, Dashboard.pdf, screenshots/"],
                      ["D6 Advanced analytics", "notebooks/05_advanced_analytics.ipynb, reports/advanced/*.csv, scripts/recommender.py"],
                      ["D7 Final report + slides", "reports/Final_Report.pdf, reports/Presentation.pptx"],
-                     ["Extra", "api/app.py (Flask API), scripts/scheduled_nav_update.py (8 PM NAV cron), tests/, per-folder READMEs"]],
+                     ["Extra", "api/app.py (Flask API), scheduled_nav_update.py (8 PM NAV cron), weekly_email_report.py, tests/, per-folder READMEs"]],
                     [5 * cm, 12 * cm], align_right_from=9)]
 
     doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.9 * cm,

@@ -123,6 +123,17 @@ python scripts/scheduled_nav_update.py --remove-cron
 
 Each run fetches the 6 live schemes from mfapi.in, checks each scheme name, merges new dates into `data/raw/nav_<code>.csv` (a failed or mismatched fetch never overwrites a file), and writes `data/processed/live_nav_summary.csv` (latest NAV, 1-day and 1-year change). It logs to `logs/nav_update.log` (git-ignored); `--with-pipeline` also runs `run_pipeline.py`. Cron only runs while the machine (on WSL, the WSL instance) is on. The live NAVs use real AMFI codes and are kept separate from the simulated dataset.
 
+## Bonus: weekly HTML email report
+
+```bash
+cp .env.example .env                                   # then fill in SMTP settings (git-ignored)
+python scripts/weekly_email_report.py --dry-run        # build reports/email/weekly_report_<date>.html only
+python scripts/weekly_email_report.py                  # build and send
+python scripts/weekly_email_report.py --install-cron   # every Friday 21:00 IST, after the 8 PM NAV update
+```
+
+The email covers the live large-cap funds (1-week, 1-month and 1-year change, with an inline chart), the scorecard top 5, the highest-VaR funds, the recommender's pick per risk appetite and the past week's NAV-update status. It is built with inline styles only, with a plain-text alternative, so it renders in mail clients. Sample: `reports/figures/bonus/weekly_email_sample.png`. Runs are logged to `logs/email_report.log`.
+
 ## Project structure
 
 ```
