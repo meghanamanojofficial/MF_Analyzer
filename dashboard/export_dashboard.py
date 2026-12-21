@@ -44,6 +44,7 @@ def capture(url):
 
 
 def to_pdf(paths):
+    """Combine the page screenshots into dashboard/Dashboard.pdf."""
     images = [Image.open(p).convert("RGB") for p in paths]
     out = APP_DIR / "Dashboard.pdf"
     images[0].save(out, save_all=True, append_images=images[1:], resolution=150)

@@ -72,6 +72,7 @@ def pad_x(fig, values, left=0.25, right=0.18):
 
 
 def header(title, subtitle):
+    """Page title block with the Bluestock label."""
     st.markdown(f"<div style='border-left:6px solid {SERIES[0]};padding-left:12px'>"
                 f"<span style='color:{SERIES[0]};font-weight:700;letter-spacing:1px'>BLUESTOCK FINTECH · MF ANALYTICS</span>"
                 f"<h2 style='margin:0'>{title}</h2><span style='color:{INK_2}'>{subtitle}</span></div>",
@@ -88,6 +89,7 @@ def multiselect_all(label, options, key):
 # ---------- page 1 ----------
 
 def industry_overview():
+    """Page 1: KPI cards, industry AUM trend, AUM by fund house and folios."""
     d = load()
     aum, sip, folio = d["industry_aum.csv"], d["sip_market.csv"], d["folio_count.csv"]
     header("Industry Overview", "AUM, SIP flows and folios for the 10 fund houses in the dataset (Jan 2022 to Dec 2025)")
@@ -140,6 +142,7 @@ def industry_overview():
 # ---------- page 2 ----------
 
 def fund_performance():
+    """Page 2: return vs risk, Sharpe by sub-category, scorecard and NAV drill-through."""
     d = load()
     card, navb = d["fund_scorecard.csv"], d["nav_vs_benchmark.csv"]
     header("Fund Performance", "Computed 3-year metrics for the 40 schemes (window 29 May 2023 to 29 May 2026)")
@@ -208,6 +211,7 @@ def fund_performance():
 # ---------- page 3 ----------
 
 def investor_analytics():
+    """Page 3: amounts by state, transaction mix, SIP by age and monthly volume."""
     d = load()
     tx = d["transactions.csv"]
     header("Investor Analytics", f"{len(tx):,} transactions by {tx['investor_id'].nunique():,} investors, Jan 2024 to May 2025")
@@ -264,6 +268,7 @@ def investor_analytics():
 # ---------- page 4 ----------
 
 def sip_market_trends():
+    """Page 4: SIP inflow vs Nifty 50, category inflow heatmap and top categories in FY25."""
     d = load()
     sip, cat = d["sip_market.csv"], d["category_inflows.csv"]
     header("SIP & Market Trends", "Monthly SIP inflows against the Nifty 50, and category flows for FY25 (Apr 2024 to Mar 2025)")

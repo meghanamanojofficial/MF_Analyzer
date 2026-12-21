@@ -1,3 +1,11 @@
+"""Day 1: fetch live NAV history from mfapi.in for 6 large-cap Direct-Growth schemes.
+
+Saves data/raw/nav_<code>.csv and checks that the scheme name returned by the
+API matches the expected fund. These codes are real AMFI codes; never join
+them to the provided dataset on amfi_code (see reports/data_quality_day1.md).
+
+Run: python scripts/live_nav_fetch.py
+"""
 from pathlib import Path
 import pandas as pd
 import requests
@@ -21,6 +29,7 @@ SCHEMES = {
 
 
 def fetch_nav(scheme_code, timeout=30):
+    """Fetch one scheme's NAV history from mfapi.in. Returns (scheme_name, DataFrame) or None on failure."""
     url = f"{BASE_URL}/{scheme_code}"
     try:
         response = requests.get(url, timeout=timeout)
@@ -44,6 +53,7 @@ def fetch_nav(scheme_code, timeout=30):
     return scheme_name, df
 
 def main():
+    """Fetch every scheme in SCHEMES, check the API name, and save data/raw/nav_<code>.csv."""
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     mismatches = []
     for code, (label, expected_name) in SCHEMES.items():

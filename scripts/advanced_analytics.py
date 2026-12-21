@@ -78,6 +78,7 @@ def parametric_var(returns, z=-1.6449):
 
 
 def var_cvar_report(fund, rets):
+    """Historical and parametric VaR/CVaR per fund, with rupee losses on Rs 1 lakh."""
     rows = []
     for code in rets.columns:
         r = rets[code].dropna()
@@ -117,6 +118,7 @@ def cohort_tables(tx, fund):
     tx["redeemed_inr"] = tx["amount_inr"].where(tx["transaction_type"] == "Redemption", 0)
 
     def summarise(g):
+        """Summary statistics for one cohort."""
         sip = g[g["transaction_type"] == "SIP"]
         investors = g["investor_id"].nunique()
         by_sub = g.groupby("sub_category")["invested_inr"].sum()
@@ -215,6 +217,7 @@ def markowitz(rets, codes, n_random=5000):
     k = len(codes)
 
     def stats(w):
+        """Annualised return, volatility and Sharpe of a weight vector."""
         ret, vol = w @ mu, np.sqrt(w @ cov @ w)
         return ret, vol, (ret - RISK_FREE) / vol
 

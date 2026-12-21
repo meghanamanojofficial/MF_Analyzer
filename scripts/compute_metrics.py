@@ -56,6 +56,7 @@ SCORE_WEIGHTS = {"return_3yr": 0.30, "sharpe": 0.25, "alpha": 0.20, "expense": 0
 
 
 def load():
+    """Load fund master, wide NAV and benchmark tables (date x code) and the performance file."""
     fund = pd.read_csv(DATA / "clean_fund_master.csv", dtype={"amfi_code": str})
     nav = pd.read_csv(DATA / "clean_nav.csv", dtype={"amfi_code": str}, parse_dates=["date"])
     bench = pd.read_csv(DATA / "clean_benchmarks.csv", parse_dates=["date"])
@@ -66,6 +67,7 @@ def load():
 
 
 def daily_returns(prices):
+    """Daily percentage change of each column, without the first (empty) row."""
     return prices.pct_change().iloc[1:]
 
 
@@ -76,6 +78,7 @@ def annualised_return(returns):
 
 
 def trailing_window(df, years, end=None):
+    """Rows of df within the last `years` years up to `end` (default: last date)."""
     end = end or df.index[-1]
     start = end - pd.DateOffset(years=years)
     return df.loc[df.index >= start]
@@ -157,6 +160,7 @@ def pct_rank(series, higher_is_better=True):
 
 
 def compute_all(write=True):
+    """Compute every Day 4 metric; write the CSVs if write=True and return {file name: DataFrame}."""
     fund, nav_wide, bench_wide, perf = load()
     meta = fund.set_index("amfi_code")[["scheme_name", "fund_house", "category", "sub_category",
                                         "plan", "benchmark", "expense_ratio_pct", "risk_category"]]

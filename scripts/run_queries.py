@@ -23,6 +23,7 @@ def parse_queries(text):
 def to_markdown(df):
     """Plain markdown table, so no extra dependency (tabulate) is needed."""
     def fmt(v):
+        """Format one cell: blank for nulls, thousands separators for floats."""
         if pd.isna(v):
             return ""
         return f"{v:,.2f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
@@ -33,6 +34,7 @@ def to_markdown(df):
 
 
 def main():
+    """Run every query against the database and write the markdown report."""
     if not DB_PATH.exists():
         raise FileNotFoundError(f"{DB_PATH} not found. Run scripts/etl_pipeline.py first.")
     queries = parse_queries(QUERIES_PATH.read_text())

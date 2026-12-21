@@ -61,6 +61,7 @@ def recommend(risk_appetite, top_n=3, universe=None):
 
 
 def print_table(risk, picks):
+    """Print the recommendations for one risk appetite."""
     print(f"\nRisk appetite: {risk}  (risk grades: {', '.join(RISK_MAP[risk])})")
     show = picks[["rank", "scheme_name", "sub_category", "risk_grade", "sharpe_ratio", "cagr_3yr_pct",
                   "volatility_3yr_pct", "max_drawdown_pct", "expense_ratio_pct"]]
@@ -70,6 +71,7 @@ def print_table(risk, picks):
 
 
 def main():
+    """Command-line entry point."""
     parser = argparse.ArgumentParser(description="Top funds by Sharpe ratio for a risk appetite.")
     parser.add_argument("--risk", choices=list(RISK_MAP), help="risk appetite (default: show all three)")
     parser.add_argument("--top", type=int, default=3, help="number of funds (default 3)")

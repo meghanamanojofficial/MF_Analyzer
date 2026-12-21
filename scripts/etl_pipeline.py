@@ -57,16 +57,19 @@ def build_dim_date(start, end):
 
 
 def create_schema(db_path):
+    """Create a fresh SQLite database from sql/schema.sql."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(db_path) as conn:
         conn.executescript(SCHEMA_PATH.read_text())
 
 
 def make_engine(db_path):
+    """SQLAlchemy engine for the database, with foreign keys switched on."""
     engine = create_engine(f"sqlite:///{db_path}")
 
     @event.listens_for(engine, "connect")
     def _enable_fk(dbapi_conn, _):
+        """Turn on SQLite foreign-key checks for each new connection."""
         dbapi_conn.execute("PRAGMA foreign_keys = ON")
 
     return engine
@@ -74,6 +77,7 @@ def make_engine(db_path):
 
 def load_tables(engine, cleaned):
     # Date range covers every dated table (NAV, benchmarks, transactions).
+    """Load the cleaned frames (and dim_date) into their tables with pandas.to_sql."""
     all_dates = pd.concat([cleaned["clean_nav.csv"]["date"],
                            cleaned["clean_benchmarks.csv"]["date"],
                            cleaned["clean_transactions.csv"]["transaction_date"]])
@@ -95,6 +99,7 @@ def load_tables(engine, cleaned):
 
 
 def verify(db_path):
+    """Print row counts per table and the number of foreign-key violations."""
     with sqlite3.connect(db_path) as conn:
         tables = [r[0] for r in conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
@@ -108,6 +113,7 @@ def verify(db_path):
 
 
 def main():
+    """Run clean -> load -> verify."""
     print("Step 1/3: cleaning raw datasets")
     cleaned = run_cleaning(write_files=True)
 

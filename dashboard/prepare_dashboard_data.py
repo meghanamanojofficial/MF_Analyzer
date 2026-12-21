@@ -132,6 +132,7 @@ def build_tables():
 
 
 def main():
+    """Build every table and write it to dashboard/data/."""
     OUT.mkdir(parents=True, exist_ok=True)
     tables = build_tables()
     for name, df in tables.items():

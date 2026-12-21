@@ -1,9 +1,17 @@
+"""Day 1: load the 10 provided CSVs and print a data quality summary.
+
+Prints the shape, dtypes and first rows of each dataset, then one table of
+row counts, null cells and duplicate rows.
+
+Run: python scripts/data_ingestion.py
+"""
 from pathlib import Path
 import pandas as pd
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 
 def load_all_datasets(raw_dir=RAW_DIR):
+    """Load every 01_ to 10_ CSV in data/raw/ into {file stem: DataFrame}."""
     csv_files = sorted(Path(raw_dir).glob("[0-9][0-9]_*.csv"))
     if not csv_files:
         raise FileNotFoundError(f"No CSV files found in {raw_dir}")
@@ -13,6 +21,7 @@ def load_all_datasets(raw_dir=RAW_DIR):
     return datasets
 
 def summarize(name, df):
+    """Print the shape, dtypes and first rows of one dataset."""
     print("=" * 60)
     print(f"DATASET: {name}")
     print(f"SHAPE:   {df.shape[0]} rows x {df.shape[1]} columns\n")
@@ -23,6 +32,7 @@ def summarize(name, df):
     print("=" * 60 + "\n")
 
 def build_quality_table(datasets):
+    """One row per dataset with row/column counts, null cells and duplicate rows."""
     rows = []
     for name, df in datasets.items():
         null_columns = df.columns[df.isna().any()].tolist()
@@ -37,6 +47,7 @@ def build_quality_table(datasets):
     return pd.DataFrame(rows)
 
 def main():
+    """Load all datasets, print each summary and the quality table."""
     datasets = load_all_datasets()
     for name, df in datasets.items():
         summarize(name, df)
