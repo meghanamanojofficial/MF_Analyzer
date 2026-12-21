@@ -237,9 +237,21 @@ def monte_carlo(rets, codes, years=5, n_paths=5000, start_value=100_000):
     return pd.DataFrame(rows)
 
 
-def markowitz(rets, codes, n_random=5000):
-    """Random long-only portfolios plus the max-Sharpe and min-volatility portfolios (SLSQP)."""
-    r = rets[codes].iloc[-3 * TRADING_DAYS:].dropna()
+def asset_stats(rets, codes, lookback_years=3):
+    """Annualised mean return, volatility and Sharpe of each fund over the lookback window (Markowitz inputs)."""
+    r = rets[codes].iloc[-lookback_years * TRADING_DAYS:].dropna()
+    ret, vol = r.mean() * TRADING_DAYS, r.std() * np.sqrt(TRADING_DAYS)
+    return pd.DataFrame({"amfi_code": codes, "return_pct": ret.values * 100, "volatility_pct": vol.values * 100,
+                         "sharpe_ratio": ((ret - RISK_FREE) / vol).values})
+
+
+def markowitz(rets, codes, n_random=5000, lookback_years=3):
+    """Random long-only portfolios plus the max-Sharpe and min-volatility portfolios (SLSQP).
+
+    Inputs are the annualised mean and covariance of daily returns over the last `lookback_years`.
+    Returns (random portfolios, frontier, weights, summary, pairwise correlations).
+    """
+    r = rets[codes].iloc[-lookback_years * TRADING_DAYS:].dropna()
     mu = r.mean().to_numpy() * TRADING_DAYS
     cov = r.cov().to_numpy() * TRADING_DAYS
     k = len(codes)

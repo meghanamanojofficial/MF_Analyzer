@@ -1,4 +1,4 @@
-"""Day 5: Bluestock MF Analytics dashboard (Streamlit version of the 4 Power BI pages, plus Projections).
+"""Day 5: Bluestock MF Analytics dashboard (Streamlit version of the 4 Power BI pages, plus Projections and Portfolio Optimiser).
 
 Pages
   1. Industry Overview       KPI cards, industry AUM trend, AUM by fund house
@@ -6,6 +6,7 @@ Pages
   3. Investor Analytics      amount by state, transaction mix, avg SIP by age, monthly volume
   4. SIP & Market Trends     SIP inflow vs Nifty 50, category inflow heatmap, top categories FY25
   5. Projections             Monte Carlo fan chart for one fund and its sub-category peers (bonus)
+  6. Portfolio Optimiser     Markowitz efficient frontier, optimal weights and correlations for chosen funds (bonus)
 
 Every page has at least two slicers in the sidebar. The data comes from the
 tables in dashboard/data/ (built by prepare_dashboard_data.py, which this app
@@ -16,6 +17,7 @@ Run: streamlit run dashboard/app.py
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -23,6 +25,8 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 APP_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(APP_DIR.parent / "scripts"))
+import advanced_analytics as aa  # noqa: E402
 DATA = APP_DIR / "data"
 
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -113,7 +117,7 @@ def industry_overview():
                 f"{s['yoy_growth_pct'].iloc[-1]:+.1f}% YoY" if pd.notna(s['yoy_growth_pct'].iloc[-1]) else None, border=True)
     c[2].metric("Folios", f"{f['total_folios_crore'].iloc[-1]:.2f} Cr",
                 f"{(f['total_folios_crore'].iloc[-1] / f['total_folios_crore'].iloc[0] - 1) * 100:+.1f}% in range", border=True)
-    c[3].metric("Schemes", f"{last['num_schemes'].sum():,}", f"{len(houses)} fund houses", border=True)
+    c[3].metric("Schemes", f"{last['num_schemes'].sum():,}", f"{len(houses)} fund houses", delta_color="off", delta_arrow="off", border=True)
     st.caption(f"Values as of {last['date'].max():%d %b %Y} (AUM, schemes) and {s['month_start'].iloc[-1]:%b %Y} "
                "(SIP, folios). The brief's ₹81 L Cr and 1,908 schemes are whole-industry figures; this dataset holds the top 10 AMCs.")
 
@@ -165,7 +169,7 @@ def fund_performance():
     k[0].metric("Funds selected", len(c), border=True)
     k[1].metric("Median 3Y CAGR", f"{c['cagr_3yr_pct'].median():.1f}%", border=True)
     k[2].metric("Median Sharpe", f"{c['sharpe_ratio'].median():.2f}", border=True)
-    k[3].metric("Top score", f"{best['score_0_100']:.1f}", best["short_name"], delta_color="off", border=True)
+    k[3].metric("Top score", f"{best['score_0_100']:.1f}", best["short_name"], delta_color="off", delta_arrow="off", border=True)
 
     left, right = st.columns([3, 2])
     fig = px.scatter(c, x="cagr_3yr_pct", y="volatility_3yr_pct", size="aum_crore", color="category",
@@ -402,12 +406,112 @@ def projections():
                "projected values as a method demonstration. Not investment advice.")
 
 
+# ---------- page 6 ----------
+
+@st.cache_data
+def daily_returns():
+    """Daily returns of every fund (date x amfi_code), from the NAV table."""
+    navb = load()["nav_vs_benchmark.csv"]
+    return navb.pivot(index="date", columns="amfi_code", values="nav").sort_index().pct_change().iloc[1:]
+
+
+@st.cache_data
+def frontier(codes, years):
+    """Markowitz results for a tuple of fund codes (same function as Day 6)."""
+    rets = daily_returns()
+    rand, front, weights, summary, _ = aa.markowitz(rets, list(codes), lookback_years=years)
+    corr = rets[list(codes)].iloc[-years * aa.TRADING_DAYS:].corr()
+    return rand, front, weights, summary, aa.asset_stats(rets, list(codes), years), corr
+
+
+def portfolio():
+    """Page 6: Markowitz efficient frontier, optimal weights and correlations for chosen funds."""
+    card = load()["fund_scorecard.csv"]
+    header("Portfolio Optimiser", "Markowitz efficient frontier, long-only, from daily returns (risk-free rate 6.5%)")
+
+    label = {r.amfi_code: f"{r.short_name} · {r.sub_category}" for r in card.itertuples()}
+    default = aa.pick_rolling_funds(card)["amfi_code"].tolist()   # the Day 6 set
+    codes = st.sidebar.multiselect("Funds (2-8)", list(card.sort_values("overall_rank")["amfi_code"]), default=default,
+                                   format_func=label.get, max_selections=8, key="p6_funds")
+    years = st.sidebar.select_slider("Lookback (years)", options=[1, 2, 3], value=3, key="p6_years")
+    show = st.sidebar.radio("Weights to show", ["Max Sharpe", "Min volatility", "Equal weight"], key="p6_show")
+    if len(codes) < 2:
+        st.warning("Select at least 2 funds.")
+        return
+
+    rand, front, weights, summary, single, corr = frontier(tuple(codes), years)
+    names = card.set_index("amfi_code")["short_name"]
+    summ = summary.set_index("portfolio")
+    ms, mv = summ.loc["max_sharpe"], summ.loc["min_volatility"]
+    pairs = corr.where(~pd.DataFrame(np.eye(len(codes), dtype=bool), corr.index, corr.columns)).stack()
+    avg_corr = round(pairs.mean(), 2) + 0.0   # + 0.0 turns -0.0 into 0.0
+    note = dict(delta_color="off", delta_arrow="off", border=True)
+
+    k = st.columns(4)
+    k[0].metric("Max-Sharpe portfolio", f"{ms['return_pct']:.1f}% / {ms['volatility_pct']:.1f}%",
+                f"Sharpe {ms['sharpe_ratio']:.2f}", **note)
+    k[1].metric("Min-volatility portfolio", f"{mv['volatility_pct']:.1f}% vol", f"{mv['return_pct']:.1f}% return", **note)
+    k[2].metric("Best single fund Sharpe", f"{single['sharpe_ratio'].max():.2f}",
+                names[single.loc[single['sharpe_ratio'].idxmax(), 'amfi_code']], **note)
+    k[3].metric("Average pairwise correlation", f"{avg_corr:.2f}", "real equity funds: often > 0.8", **note)
+    st.caption(f"All figures use the last {years * aa.TRADING_DAYS} trading days ({years} × 252). The scorecard's Sharpe "
+               "uses a calendar 3-year window, so single-fund Sharpe ratios here differ slightly from page 2.")
+
+    left, right = st.columns([3, 2])
+    fig = go.Figure()
+    fig.add_scatter(x=rand["volatility_pct"], y=rand["return_pct"], mode="markers", name="Random portfolios",
+                    marker=dict(size=3, color="#c8c8c8"), hoverinfo="skip")
+    fig.add_scatter(x=front["volatility_pct"], y=front["return_pct"], mode="lines", name="Efficient frontier",
+                    line=dict(color=SERIES[0], width=3))
+    fig.add_scatter(x=single["volatility_pct"], y=single["return_pct"], mode="markers+text", name="Single funds",
+                    text=[names[c] for c in single["amfi_code"]], textposition="middle right",
+                    textfont=dict(size=10, color=INK_2), marker=dict(size=8, color=INK_2, symbol="diamond"))
+    for row, name, color in [(ms, "Max Sharpe", SERIES[1]), (mv, "Min volatility", SERIES[2])]:
+        fig.add_scatter(x=[row["volatility_pct"]], y=[row["return_pct"]], mode="markers", name=name,
+                        marker=dict(size=14, color=color, line=dict(color="white", width=1.5)))
+    fig.update_layout(title=f"Efficient frontier, {len(codes)} funds, last {years} year{'s' if years > 1 else ''}",
+                      xaxis_title="Volatility, annualised (%)", yaxis_title="Expected return, annualised (%)")
+    fig.update_xaxes(range=[0, max(single["volatility_pct"].max(), rand["volatility_pct"].max()) * 1.35])
+    left.plotly_chart(style(fig, 440), width="stretch")
+
+    col = {"Max Sharpe": "max_sharpe_weight_pct", "Min volatility": "min_vol_weight_pct",
+           "Equal weight": "equal_weight_pct"}[show]
+    w = weights.assign(fund=[names[c] for c in weights["amfi_code"]]).sort_values(col)
+    fig = px.bar(w, x=col, y="fund", orientation="h", text=col, title=f"{show} weights (%)",
+                 labels={col: "Weight (%)", "fund": ""})
+    fig.update_traces(marker_color={"Max Sharpe": SERIES[1], "Min volatility": SERIES[2]}.get(show, SERIES[0]),
+                      texttemplate="%{text:.1f}%", textposition="outside")
+    right.plotly_chart(pad_x(style(fig, 440), w[col], left=0, right=0.25), width="stretch")
+
+    left, right = st.columns([1, 1])
+    c = corr.rename(index=names, columns=names)
+    fig = go.Figure(go.Heatmap(z=c.values, x=list(c.columns), y=list(c.index), zmin=-1, zmax=1,
+                               colorscale=[[0, SERIES[7]], [0.5, "#f2f2f2"], [1, SERIES[0]]],
+                               text=c.values, texttemplate="%{text:.2f}", colorbar=dict(title="r", len=0.8)))
+    fig.update_layout(title="Daily-return correlation (1 = move together, 0 = unrelated)")
+    fig.update_xaxes(tickangle=-30, showgrid=False)
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    left.plotly_chart(style(fig, 120 + 60 * len(codes)), width="stretch")
+    table = summary.assign(portfolio=summary["portfolio"].map(
+        {"max_sharpe": "Max Sharpe", "min_volatility": "Min volatility", "equal_weight": "Equal weight"}))
+    right.markdown("**Portfolios compared**")
+    right.dataframe(table.rename(columns={"portfolio": "Portfolio", "return_pct": "Return %", "volatility_pct": "Volatility %",
+                                          "sharpe_ratio": "Sharpe"}), hide_index=True, width="stretch",
+                    column_config={c: st.column_config.NumberColumn(format="%.2f")
+                                   for c in ["Return %", "Volatility %", "Sharpe"]})
+    right.warning("**Why diversification looks so strong.** The simulated funds' daily returns are almost "
+                  f"uncorrelated (average {avg_corr:.2f} here), so combining them cuts volatility far more than real "
+                  "equity funds, which typically move together, would allow. Expected returns are past averages. "
+                  "Treat the frontier as a method demonstration, not an allocation. Not investment advice.")
+
+
 pages = [
     st.Page(industry_overview, title="Industry Overview", icon=":material/account_balance:", url_path="industry", default=True),
     st.Page(fund_performance, title="Fund Performance", icon=":material/query_stats:", url_path="performance"),
     st.Page(investor_analytics, title="Investor Analytics", icon=":material/groups:", url_path="investors"),
     st.Page(sip_market_trends, title="SIP & Market Trends", icon=":material/trending_up:", url_path="sip-market"),
     st.Page(projections, title="Projections", icon=":material/insights:", url_path="projections"),
+    st.Page(portfolio, title="Portfolio Optimiser", icon=":material/donut_small:", url_path="portfolio"),
 ]
 st.sidebar.markdown(f"<span style='color:{SERIES[0]};font-weight:700;font-size:18px'>Bluestock MF Analytics</span>",
                     unsafe_allow_html=True)

@@ -16,7 +16,8 @@ APP_DIR = Path(__file__).resolve().parent
 SHOTS = APP_DIR / "screenshots"
 PAGES = [("", "industry_overview"), ("performance", "fund_performance"),
          ("investors", "investor_analytics"), ("sip-market", "sip_market_trends"),
-         ("projections", "projections")]
+         ("projections", "projections"),
+         ("portfolio", "portfolio_optimiser")]
 
 
 def capture(url):

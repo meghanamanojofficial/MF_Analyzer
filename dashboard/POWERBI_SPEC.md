@@ -111,6 +111,9 @@ Monte Carlo results from Day 6, for all 40 funds. Import `monte_carlo_bands.csv`
 | Dot plot / bar | `short_name`, `median_value_inr` for the selected sub-category, year = horizon | highlight the selected fund |
 | **Slicers** | `fund_dim[sub_category]`, `fund_dim[short_name]` (single select), horizon `years` (1-5) | |
 
+### Page 6 (optional): Portfolio Optimiser
+Power BI can't run the optimiser, so show the Day 6 results for the default 5 funds from `reports/advanced/`: `random_portfolios.csv` (grey scatter, volatility vs return), `efficient_frontier.csv` (line), `portfolio_summary.csv` (two highlighted points and a table) and `optimal_portfolios.csv` (weights bar chart, with a slicer on portfolio type). For a live frontier on user-chosen funds, use a Python visual that calls `advanced_analytics.markowitz`, or point users to the Streamlit page.
+
 ## 6. Export
 
 File > Export > PDF for `Dashboard.pdf`, and File > Export > PowerPoint or a screen capture for one PNG per page. Save as `dashboard/bluestock_mf_dashboard.pbix`.

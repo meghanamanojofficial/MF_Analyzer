@@ -74,6 +74,29 @@ class TestMonteCarlo(unittest.TestCase):
         self.assertLess((m["median_value_inr_adv"] - m["median_value_inr_dash"]).abs().max(), 0.01)
 
 
+class TestMarkowitz(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        _, nav, _, _, card = aa.load()
+        cls.rets = nav.pct_change().iloc[1:]
+        cls.codes = aa.pick_rolling_funds(card)["amfi_code"].tolist()
+
+    def test_default_reproduces_day6(self):
+        """The dashboard's default (Day 6 funds, 3 years) gives the numbers in reports/advanced/."""
+        _, _, _, summary, _ = aa.markowitz(self.rets, self.codes)
+        saved = pd.read_csv(ROOT / "reports" / "advanced" / "portfolio_summary.csv")
+        self.assertLess((summary["sharpe_ratio"].values - saved["sharpe_ratio"].values).__abs__().max(), 1e-3)
+
+    def test_weights_and_optimum(self):
+        """Weights are long-only and sum to 100%; no random portfolio beats the max-Sharpe one."""
+        rand, _, weights, summary, _ = aa.markowitz(self.rets, self.codes[:3], n_random=500, lookback_years=1)
+        for col in ["max_sharpe_weight_pct", "min_vol_weight_pct"]:
+            self.assertAlmostEqual(weights[col].sum(), 100, places=4)
+            self.assertGreaterEqual(weights[col].min(), -1e-6)
+        best = summary.set_index("portfolio").loc["max_sharpe", "sharpe_ratio"]
+        self.assertGreaterEqual(best + 1e-6, rand["sharpe_ratio"].max())
+
+
 class TestNavMerge(unittest.TestCase):
     def test_merge_adds_new_dates_and_prefers_fresh_values(self):
         old = pd.DataFrame({"date": pd.to_datetime(["2026-01-01", "2026-01-02"]), "nav": [10.0, 11.0]})

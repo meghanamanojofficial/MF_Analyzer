@@ -191,7 +191,7 @@ def build():
     s = base_slide(prs, "Dashboard: industry and fund performance", "Streamlit app · KPI cards · 2-4 slicers per page · drill-through to NAV vs benchmark", 9)
     add_image(s, SHOTS / "page1_industry_overview.png", Inches(0.5), Inches(1.45), Inches(6.1), Inches(5.45))
     add_image(s, SHOTS / "page2_fund_performance.png", Inches(6.75), Inches(1.45), Inches(6.1), Inches(5.45))
-    s = base_slide(prs, "Dashboard: investors and SIP & market trends", "Plus a Projections page (Monte Carlo) · Power BI build spec and data in dashboard/", 10)
+    s = base_slide(prs, "Dashboard: investors and SIP & market trends", "Plus Projections (Monte Carlo) and Portfolio Optimiser (Markowitz) pages · Power BI spec in dashboard/", 10)
     add_image(s, SHOTS / "page3_investor_analytics.png", Inches(0.5), Inches(1.45), Inches(6.1), Inches(5.45))
     add_image(s, SHOTS / "page4_sip_market_trends.png", Inches(6.75), Inches(1.45), Inches(6.1), Inches(5.45))
 
