@@ -1,0 +1,333 @@
+"""Day 5: Bluestock MF Analytics dashboard (Streamlit version of the 4 Power BI pages).
+
+Pages
+  1. Industry Overview       KPI cards, industry AUM trend, AUM by fund house
+  2. Fund Performance        return vs risk scatter, sortable scorecard, drill-through to NAV vs benchmark
+  3. Investor Analytics      amount by state, transaction mix, avg SIP by age, monthly volume
+  4. SIP & Market Trends     SIP inflow vs Nifty 50, category inflow heatmap, top categories FY25
+
+Every page has at least two slicers in the sidebar. The data comes from the
+tables in dashboard/data/ (built by prepare_dashboard_data.py, which this app
+runs itself if the folder is missing).
+
+Run: streamlit run dashboard/app.py
+"""
+import sys
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+from plotly.subplots import make_subplots
+
+APP_DIR = Path(__file__).resolve().parent
+DATA = APP_DIR / "data"
+
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+BLUES = ["#eaf2fc", "#b9d4f5", "#7fb0ec", "#428ae0", "#1f63b8", "#123f78"]
+INK, INK_2, GRID = "#191919", "#666666", "#ebebeb"
+CAVEAT = ("Simulated dataset: fund NAVs are uncorrelated with each other and with every benchmark, "
+          "so beta and alpha are not meaningful. Fund metrics are computed from the NAV history (Day 4).")
+
+px.defaults.color_discrete_sequence = SERIES
+
+st.set_page_config(page_title="Bluestock MF Analytics", page_icon="📈", layout="wide")
+
+
+# ---------- data ----------
+
+@st.cache_data
+def load():
+    """Load every dashboard table, building them first if needed."""
+    if not (DATA / "kpi_summary.csv").exists():
+        sys.path.insert(0, str(APP_DIR))
+        import prepare_dashboard_data
+        prepare_dashboard_data.main()
+    dates = {"nav_vs_benchmark.csv": ["date"], "industry_aum.csv": ["date"], "sip_market.csv": ["month_start"],
+             "category_inflows.csv": ["month_start"], "folio_count.csv": ["month_start"],
+             "transactions.csv": ["transaction_date"]}
+    return {p.name: pd.read_csv(p, dtype={"amfi_code": str}, parse_dates=dates.get(p.name, False))
+            for p in DATA.glob("*.csv")}
+
+
+def style(fig, height=340):
+    """Shared Plotly styling: white background, recessive grid, left-aligned title."""
+    fig.update_layout(template="plotly_white", height=height, margin=dict(l=10, r=30, t=75, b=10),
+                      font=dict(color=INK, size=12), title=dict(x=0, y=0.98, yanchor="top", font_size=14),
+                      legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title=None),
+                      colorway=SERIES)
+    fig.update_traces(cliponaxis=False, selector=dict(type="bar"))
+    fig.update_xaxes(showgrid=False, linecolor="#bbbbbb", title_font_color=INK_2)
+    fig.update_yaxes(gridcolor=GRID, zeroline=False, title_font_color=INK_2)
+    return fig
+
+
+def pad_x(fig, values, left=0.25, right=0.18):
+    """Widen a horizontal bar chart's x-range so the outside labels fit."""
+    lo, hi = min(values.min(), 0), max(values.max(), 0)
+    span = hi - lo
+    fig.update_xaxes(range=[lo - span * left if lo < 0 else 0, hi + span * right])
+    return fig
+
+
+def header(title, subtitle):
+    st.markdown(f"<div style='border-left:6px solid {SERIES[0]};padding-left:12px'>"
+                f"<span style='color:{SERIES[0]};font-weight:700;letter-spacing:1px'>BLUESTOCK FINTECH · MF ANALYTICS</span>"
+                f"<h2 style='margin:0'>{title}</h2><span style='color:{INK_2}'>{subtitle}</span></div>",
+                unsafe_allow_html=True)
+    st.write("")
+
+
+def multiselect_all(label, options, key):
+    """Sidebar multiselect where an empty selection means 'all'."""
+    chosen = st.sidebar.multiselect(label, options, key=key, placeholder="All")
+    return chosen or list(options)
+
+
+# ---------- page 1 ----------
+
+def industry_overview():
+    d = load()
+    aum, sip, folio = d["industry_aum.csv"], d["sip_market.csv"], d["folio_count.csv"]
+    header("Industry Overview", "AUM, SIP flows and folios for the 10 fund houses in the dataset (Jan 2022 to Dec 2025)")
+
+    houses = multiselect_all("Fund house", sorted(aum["fund_house"].unique()), "p1_house")
+    years = sorted(aum["date"].dt.year.unique())
+    y0, y1 = st.sidebar.select_slider("Year range", options=years, value=(years[0], years[-1]), key="p1_year")
+
+    a = aum[aum["fund_house"].isin(houses) & aum["date"].dt.year.between(y0, y1)]
+    s = sip[sip["month_start"].dt.year.between(y0, y1)]
+    f = folio[folio["month_start"].dt.year.between(y0, y1)]
+    last = a[a["date"] == a["date"].max()]
+    first = a[a["date"] == a["date"].min()]
+
+    c = st.columns(4)
+    c[0].metric("Total AUM", f"₹{last['aum_lakh_crore'].sum():.2f} L Cr",
+                f"{(last['aum_lakh_crore'].sum() / first['aum_lakh_crore'].sum() - 1) * 100:+.1f}% since {first['date'].max():%b %Y}",
+                border=True)
+    c[1].metric("Monthly SIP inflow", f"₹{s['sip_inflow_crore'].iloc[-1]:,.0f} Cr",
+                f"{s['yoy_growth_pct'].iloc[-1]:+.1f}% YoY" if pd.notna(s['yoy_growth_pct'].iloc[-1]) else None, border=True)
+    c[2].metric("Folios", f"{f['total_folios_crore'].iloc[-1]:.2f} Cr",
+                f"{(f['total_folios_crore'].iloc[-1] / f['total_folios_crore'].iloc[0] - 1) * 100:+.1f}% in range", border=True)
+    c[3].metric("Schemes", f"{last['num_schemes'].sum():,}", f"{len(houses)} fund houses", border=True)
+    st.caption(f"Values as of {last['date'].max():%d %b %Y} (AUM, schemes) and {s['month_start'].iloc[-1]:%b %Y} "
+               "(SIP, folios). The brief's ₹81 L Cr and 1,908 schemes are whole-industry figures; this dataset holds the top 10 AMCs.")
+
+    left, right = st.columns([3, 2])
+    trend = a.groupby("date", as_index=False)["aum_lakh_crore"].sum()
+    fig = px.area(trend, x="date", y="aum_lakh_crore", markers=True, title="Industry AUM (₹ lakh crore)",
+                  labels={"date": "", "aum_lakh_crore": "AUM (₹ L Cr)"})
+    fig.update_traces(line_color=SERIES[0], fillcolor="rgba(37,125,224,0.12)")
+    left.plotly_chart(style(fig), width="stretch")
+
+    top = last.nlargest(10, "aum_lakh_crore").sort_values("aum_lakh_crore")
+    fig = px.bar(top, x="aum_lakh_crore", y="fund_house", orientation="h", text="aum_lakh_crore",
+                 title=f"AUM by fund house, {last['date'].max():%b %Y}", labels={"aum_lakh_crore": "AUM (₹ L Cr)", "fund_house": ""},
+                 hover_data={"market_share_pct": ":.1f", "num_schemes": True})
+    fig.update_traces(marker_color=SERIES[0], texttemplate="%{text:.2f}", textposition="outside")
+    right.plotly_chart(pad_x(style(fig), top["aum_lakh_crore"]), width="stretch")
+
+    fol = f.melt(id_vars="month_start", value_vars=["equity_folios_crore", "debt_folios_crore",
+                                                    "hybrid_folios_crore", "others_folios_crore"],
+                 var_name="asset_class", value_name="folios_crore")
+    fol["asset_class"] = fol["asset_class"].str.replace("_folios_crore", "").str.title()
+    fig = px.bar(fol, x="month_start", y="folios_crore", color="asset_class", title="Folios by asset class (crore)",
+                 labels={"month_start": "", "folios_crore": "Folios (Cr)"})
+    st.plotly_chart(style(fig, 300), width="stretch")
+
+
+# ---------- page 2 ----------
+
+def fund_performance():
+    d = load()
+    card, navb = d["fund_scorecard.csv"], d["nav_vs_benchmark.csv"]
+    header("Fund Performance", "Computed 3-year metrics for the 40 schemes (window 29 May 2023 to 29 May 2026)")
+
+    house = multiselect_all("Fund house", sorted(card["fund_house"].unique()), "p2_house")
+    cats = multiselect_all("Category", sorted(card["category"].unique()), "p2_cat")
+    subs = multiselect_all("Sub-category", sorted(card.loc[card["category"].isin(cats), "sub_category"].unique()), "p2_sub")
+    plans = st.sidebar.segmented_control("Plan", ["Regular", "Direct"], selection_mode="multi",
+                                         default=["Regular", "Direct"], key="p2_plan") or ["Regular", "Direct"]
+
+    c = card[card["fund_house"].isin(house) & card["category"].isin(cats) & card["sub_category"].isin(subs)
+             & card["plan"].isin(plans)].sort_values("overall_rank")
+    if c.empty:
+        st.warning("No funds match the slicers.")
+        return
+
+    k = st.columns(4)
+    best = c.iloc[0]
+    k[0].metric("Funds selected", len(c), border=True)
+    k[1].metric("Median 3Y CAGR", f"{c['cagr_3yr_pct'].median():.1f}%", border=True)
+    k[2].metric("Median Sharpe", f"{c['sharpe_ratio'].median():.2f}", border=True)
+    k[3].metric("Top score", f"{best['score_0_100']:.1f}", best["short_name"], delta_color="off", border=True)
+
+    left, right = st.columns([3, 2])
+    fig = px.scatter(c, x="cagr_3yr_pct", y="volatility_3yr_pct", size="aum_crore", color="category",
+                     color_discrete_sequence=SERIES[:3], hover_name="short_name", size_max=40,
+                     hover_data={"sharpe_ratio": ":.2f", "aum_crore": ":,", "category": False},
+                     title="Return vs risk (bubble size = AUM ₹ Cr)",
+                     labels={"cagr_3yr_pct": "3-year CAGR (%)", "volatility_3yr_pct": "Volatility, annualised (%)"},
+                     category_orders={"category": ["Equity", "Debt", "Hybrid"]})
+    left.plotly_chart(style(fig, 380), width="stretch")
+
+    by_sub = c.groupby("sub_category", as_index=False)["sharpe_ratio"].median().sort_values("sharpe_ratio")
+    fig = px.bar(by_sub, x="sharpe_ratio", y="sub_category", orientation="h", title="Median Sharpe by sub-category",
+                 labels={"sharpe_ratio": "Sharpe (Rf 6.5%)", "sub_category": ""}, text="sharpe_ratio")
+    fig.update_traces(marker_color=[SERIES[0] if v >= 0 else SERIES[7] for v in by_sub["sharpe_ratio"]],
+                      texttemplate="%{text:.2f}", textposition="outside")
+    right.plotly_chart(pad_x(style(fig, 380), by_sub["sharpe_ratio"]), width="stretch")
+
+    st.markdown("**Fund scorecard**: click a row to drill through to its NAV vs benchmark chart.")
+    cols = {"overall_rank": "Rank", "short_name": "Fund", "sub_category": "Sub-category", "plan": "Plan",
+            "cagr_3yr_pct": "3Y CAGR %", "volatility_3yr_pct": "Volatility %", "sharpe_ratio": "Sharpe",
+            "max_drawdown_pct": "Max DD %", "expense_ratio_pct": "Expense %", "aum_crore": "AUM ₹ Cr",
+            "risk_grade": "Risk grade", "score_0_100": "Score"}
+    table = c[list(cols)].rename(columns=cols).reset_index(drop=True)
+    event = st.dataframe(table, hide_index=True, width="stretch", height=300,
+                         on_select="rerun", selection_mode="single-row",
+                         column_config={"Score": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.1f"),
+                                        "3Y CAGR %": st.column_config.NumberColumn(format="%.1f"),
+                                        "Volatility %": st.column_config.NumberColumn(format="%.1f"),
+                                        "Sharpe": st.column_config.NumberColumn(format="%.2f"),
+                                        "Max DD %": st.column_config.NumberColumn(format="%.1f")})
+    rows = event.selection.rows if event and event.selection else []
+    pick = c.iloc[rows[0]] if rows else best
+
+    sel = navb[navb["amfi_code"] == pick["amfi_code"]]
+    fig = go.Figure()
+    fig.add_scatter(x=sel["date"], y=sel["nav_indexed"], name=pick["short_name"], line_color=SERIES[0])
+    fig.add_scatter(x=sel["date"], y=sel["benchmark_indexed"], name=sel["benchmark_index"].iloc[0], line_color="#9a9a9a")
+    fig.update_layout(title=f"Drill-through: {pick['short_name']} vs {sel['benchmark_index'].iloc[0]} (indexed, Jan 2022 = 100)",
+                      yaxis_title="Index (start = 100)")
+    st.plotly_chart(style(fig, 360), width="stretch")
+    st.caption(CAVEAT)
+
+
+# ---------- page 3 ----------
+
+def investor_analytics():
+    d = load()
+    tx = d["transactions.csv"]
+    header("Investor Analytics", f"{len(tx):,} transactions by {tx['investor_id'].nunique():,} investors, Jan 2024 to May 2025")
+
+    states = multiselect_all("State", sorted(tx["state"].unique()), "p3_state")
+    ages = multiselect_all("Age group", sorted(tx["age_group"].unique()), "p3_age")
+    tiers = st.sidebar.segmented_control("City tier", ["T30", "B30"], selection_mode="multi",
+                                         default=["T30", "B30"], key="p3_tier") or ["T30", "B30"]
+    types = multiselect_all("Transaction type", ["SIP", "Lumpsum", "Redemption"], "p3_type")
+
+    t = tx[tx["state"].isin(states) & tx["age_group"].isin(ages) & tx["city_tier"].isin(tiers)
+           & tx["transaction_type"].isin(types)]
+    if t.empty:
+        st.warning("No transactions match the slicers.")
+        return
+
+    k = st.columns(4)
+    k[0].metric("Investors", f"{t['investor_id'].nunique():,}", border=True)
+    k[1].metric("Transactions", f"{len(t):,}", border=True)
+    k[2].metric("Gross amount", f"₹{t['amount_inr'].sum() / 1e7:,.1f} Cr", border=True)
+    sips = t[t["transaction_type"] == "SIP"]
+    k[3].metric("Avg SIP amount", f"₹{sips['amount_inr'].mean():,.0f}" if len(sips) else "n/a", border=True)
+
+    left, right = st.columns([3, 2])
+    by_state = t.groupby("state", as_index=False)["amount_inr"].sum().sort_values("amount_inr")
+    by_state["amount_crore"] = by_state["amount_inr"] / 1e7
+    fig = px.bar(by_state, x="amount_crore", y="state", orientation="h", text="amount_crore",
+                 title="Transaction amount by state (₹ crore)", labels={"amount_crore": "₹ Cr", "state": ""})
+    fig.update_traces(marker_color=SERIES[0], texttemplate="%{text:.1f}", textposition="outside")
+    left.plotly_chart(pad_x(style(fig, 380), by_state["amount_crore"]), width="stretch")
+
+    mix = t["transaction_type"].value_counts().reindex(["SIP", "Lumpsum", "Redemption"]).dropna().reset_index()
+    fig = px.pie(mix, names="transaction_type", values="count", hole=0.55, title="Transaction mix (count)",
+                 color="transaction_type", color_discrete_map={"SIP": SERIES[0], "Lumpsum": SERIES[1], "Redemption": SERIES[7]})
+    fig.update_traces(textinfo="label+percent", sort=False)
+    right.plotly_chart(style(fig, 380).update_layout(showlegend=False), width="stretch")
+
+    left, right = st.columns(2)
+    if len(sips):
+        age = sips.groupby("age_group", as_index=False)["amount_inr"].mean()
+        fig = px.bar(age, x="age_group", y="amount_inr", text="amount_inr", title="Average SIP amount by age group (₹)",
+                     labels={"age_group": "", "amount_inr": "Avg SIP (₹)"})
+        fig.update_traces(marker_color=SERIES[0], texttemplate="₹%{text:,.0f}", textposition="outside")
+        left.plotly_chart(style(fig), width="stretch")
+    monthly = t.groupby(["txn_month", "transaction_type"], as_index=False).size()
+    fig = px.line(monthly, x="txn_month", y="size", color="transaction_type", markers=True,
+                  title="Monthly transaction volume (count)", labels={"txn_month": "", "size": "Transactions"},
+                  color_discrete_map={"SIP": SERIES[0], "Lumpsum": SERIES[1], "Redemption": SERIES[7]})
+    right.plotly_chart(style(fig), width="stretch")
+    st.caption("Transactions run from Jan 2024 to May 2025. Each investor has one state, age group and city tier, "
+               "so the demographic slicers filter whole investors.")
+
+
+# ---------- page 4 ----------
+
+def sip_market_trends():
+    d = load()
+    sip, cat = d["sip_market.csv"], d["category_inflows.csv"]
+    header("SIP & Market Trends", "Monthly SIP inflows against the Nifty 50, and category flows for FY25 (Apr 2024 to Mar 2025)")
+
+    years = sorted(sip["month_start"].dt.year.unique())
+    y0, y1 = st.sidebar.select_slider("Year range (SIP chart)", options=years, value=(years[0], years[-1]), key="p4_year")
+    cats = multiselect_all("Category (heatmap)", sorted(cat["category"].unique()), "p4_cat")
+    view = st.sidebar.radio("SIP vs Nifty view", ["Indexed (start = 100)", "Two aligned panels"], key="p4_view")
+
+    s = sip[sip["month_start"].dt.year.between(y0, y1)].copy()
+    dec = sip.set_index("month_start")["active_sip_accounts_crore"]
+    k = st.columns(4)
+    k[0].metric("SIP inflow, latest month", f"₹{s['sip_inflow_crore'].iloc[-1]:,.0f} Cr", border=True)
+    k[1].metric("SIP inflow growth in range", f"{(s['sip_inflow_crore'].iloc[-1] / s['sip_inflow_crore'].iloc[0] - 1) * 100:+.1f}%",
+                border=True)
+    k[2].metric("Active SIP accounts", f"{dec.iloc[-1]:.2f} Cr",
+                f"{(dec.iloc[-1] / dec.loc['2024-12-01'] - 1) * 100:+.1f}% YoY (Dec 2025)", border=True)
+    k[3].metric("Nifty 50 in range", f"{(s['nifty50_close'].iloc[-1] / s['nifty50_close'].iloc[0] - 1) * 100:+.1f}%", border=True)
+
+    if view.startswith("Indexed"):
+        s["sip_idx"] = s["sip_inflow_crore"] / s["sip_inflow_crore"].iloc[0] * 100
+        s["nifty_idx"] = s["nifty50_close"] / s["nifty50_close"].iloc[0] * 100
+        fig = go.Figure()
+        fig.add_bar(x=s["month_start"], y=s["sip_idx"], name="SIP inflow", marker_color="rgba(37,125,224,0.55)")
+        fig.add_scatter(x=s["month_start"], y=s["nifty_idx"], name="Nifty 50 (month-end)", line_color=SERIES[1])
+        fig.update_layout(title=f"SIP inflow vs Nifty 50, indexed to {s['month_start'].iloc[0]:%b %Y} = 100", yaxis_title="Index")
+        st.plotly_chart(style(fig, 360), width="stretch")
+    else:
+        fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08,
+                            subplot_titles=("SIP inflow (₹ crore)", "Nifty 50 month-end close"))
+        fig.add_bar(x=s["month_start"], y=s["sip_inflow_crore"], marker_color=SERIES[0], name="SIP inflow", row=1, col=1)
+        fig.add_scatter(x=s["month_start"], y=s["nifty50_close"], line_color=SERIES[1], name="Nifty 50", row=2, col=1)
+        st.plotly_chart(style(fig, 420).update_layout(showlegend=False), width="stretch")
+    st.caption("The brief asks for a dual-axis chart. It is replaced here by an indexed chart (or two aligned panels) "
+               "because two independent y-axes let the axis ranges, not the data, decide how closely the lines appear to move together.")
+
+    c = cat[cat["category"].isin(cats)]
+    left, right = st.columns([3, 2])
+    heat = c.pivot(index="category", columns="month", values="net_inflow_crore")
+    heat = heat.loc[heat.sum(axis=1).sort_values(ascending=False).index]
+    if heat.min().min() >= 0:   # all inflows: sequential blue ramp
+        scale, zmin, zmax = BLUES, 0, heat.max().max()
+    else:                         # some outflows: blue-red diverging with a grey midpoint
+        lim = heat.abs().max().max()
+        scale, zmin, zmax = [[0, SERIES[7]], [0.5, "#f2f2f2"], [1, SERIES[0]]], -lim, lim
+    fig = px.imshow(heat, color_continuous_scale=scale, zmin=zmin, zmax=zmax, aspect="auto", text_auto=",.0f",
+                    title="Net inflow by category and month (₹ crore)", labels={"color": "₹ Cr", "x": "", "y": ""})
+    left.plotly_chart(style(fig, 420), width="stretch")
+
+    fy = c[c["fiscal_year"] == "FY25"].groupby("category", as_index=False)["net_inflow_crore"].sum()
+    top5 = fy.nlargest(5, "net_inflow_crore").sort_values("net_inflow_crore")
+    fig = px.bar(top5, x="net_inflow_crore", y="category", orientation="h", text="net_inflow_crore",
+                 title="Top 5 categories by net inflow, FY25 (₹ crore)", labels={"net_inflow_crore": "₹ Cr", "category": ""})
+    fig.update_traces(marker_color=SERIES[0], texttemplate="%{text:,.0f}", textposition="outside")
+    right.plotly_chart(pad_x(style(fig, 420), top5["net_inflow_crore"]), width="stretch")
+
+
+pages = [
+    st.Page(industry_overview, title="Industry Overview", icon=":material/account_balance:", url_path="industry", default=True),
+    st.Page(fund_performance, title="Fund Performance", icon=":material/query_stats:", url_path="performance"),
+    st.Page(investor_analytics, title="Investor Analytics", icon=":material/groups:", url_path="investors"),
+    st.Page(sip_market_trends, title="SIP & Market Trends", icon=":material/trending_up:", url_path="sip-market"),
+]
+st.sidebar.markdown(f"<span style='color:{SERIES[0]};font-weight:700;font-size:18px'>Bluestock MF Analytics</span>",
+                    unsafe_allow_html=True)
+st.navigation(pages).run()
+st.sidebar.caption("Data: Bluestock capstone dataset (simulated). Built with Streamlit + Plotly.")

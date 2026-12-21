@@ -56,6 +56,18 @@ python scripts/compute_metrics.py   # writes all metric CSVs to reports/performa
   - The NAV history covers 4.4 years, so a 5-year CAGR can't be computed; since-start CAGR is used instead.
   - Beta is about 0 for every fund, because the NAVs don't co-move with the indices, and file 07's metrics (other than volatility) don't match the NAV history. Computed metrics are used throughout.
 
+## Day 5: Dashboard
+
+```bash
+python dashboard/prepare_dashboard_data.py   # dashboard-ready CSVs -> dashboard/data/
+streamlit run dashboard/app.py               # 4-page interactive dashboard at http://localhost:8501
+```
+
+- `dashboard/app.py`: Streamlit version of the 4 dashboard pages (Industry Overview, Fund Performance, Investor Analytics, SIP & Market Trends), with KPI cards, 2-4 slicers per page and drill-through from the fund scorecard to the NAV vs benchmark chart.
+- `dashboard/POWERBI_SPEC.md`: page-by-page build spec (model, DAX measures, theme, visuals) for the Power BI `.pbix`, which needs Power BI Desktop on Windows.
+- `dashboard/Dashboard.pdf` and `dashboard/screenshots/`: exported pages.
+- The SIP vs Nifty 50 chart uses one indexed axis instead of the brief's dual axis; see `dashboard/README.md`.
+
 ## Project structure
 
 ```
