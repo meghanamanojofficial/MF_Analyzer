@@ -12,6 +12,8 @@ reports/performance/, and writes flat, analysis-ready CSVs to dashboard/data/:
   folio_count.csv         industry folios by asset class
   transactions.csv        investor transactions joined to fund names and categories
   kpi_summary.csv         the headline KPI values shown on the cards
+  monte_carlo_bands.csv   Monte Carlo growth of Rs 1 per fund, percentile bands about monthly for 5 years
+  monte_carlo_summary.csv year-end values of Rs 1 lakh per fund (same simulation as reports/advanced/)
 
 Every table keeps units in its column names. Power BI can import the whole
 folder (Get Data > Folder or Text/CSV), see dashboard/POWERBI_SPEC.md.
@@ -30,6 +32,7 @@ OUT = ROOT / "dashboard" / "data"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from compute_metrics import BENCHMARK_MAP  # noqa: E402
+import advanced_analytics  # noqa: E402
 
 
 def short_name(name):
@@ -118,6 +121,15 @@ def build_tables():
          "unit": "pct", "as_of": last_sip["month_start"].date()},
     ])
 
+    # Monte Carlo for every fund: 5,000 bootstrap paths over 5 years (see advanced_analytics.simulate_paths).
+    rets = nav.pivot(index="date", columns="amfi_code", values="nav").sort_index().pct_change().iloc[1:]
+    bands, years = [], []
+    for code in fund_dim["amfi_code"]:
+        growth = advanced_analytics.simulate_paths(rets[code], code)
+        bands += advanced_analytics.summarise_bands(code, growth)
+        years += advanced_analytics.summarise_years(code, growth)
+    mc_bands, mc_years = pd.DataFrame(bands), pd.DataFrame(years)
+
     return {
         "fund_dim.csv": fund_dim,
         "fund_scorecard.csv": scorecard,
@@ -128,6 +140,8 @@ def build_tables():
         "folio_count.csv": folio,
         "transactions.csv": tx,
         "kpi_summary.csv": kpis,
+        "monte_carlo_bands.csv": mc_bands,
+        "monte_carlo_summary.csv": mc_years,
     }
 
 
@@ -139,7 +153,7 @@ def main():
         out = df.copy()
         for col in out.select_dtypes(include="datetime").columns:
             out[col] = out[col].dt.strftime("%Y-%m-%d")
-        out.round(4).to_csv(OUT / name, index=False)
+        out.round(6 if name.startswith("monte_carlo") else 4).to_csv(OUT / name, index=False)   # MC values scale with the amount
         print(f"{name:24s} {len(df):>6} rows")
     print(f"Wrote {len(tables)} files to {OUT.relative_to(ROOT)}/")
 

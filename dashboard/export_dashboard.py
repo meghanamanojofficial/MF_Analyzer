@@ -15,7 +15,8 @@ from playwright.sync_api import sync_playwright
 APP_DIR = Path(__file__).resolve().parent
 SHOTS = APP_DIR / "screenshots"
 PAGES = [("", "industry_overview"), ("performance", "fund_performance"),
-         ("investors", "investor_analytics"), ("sip-market", "sip_market_trends")]
+         ("investors", "investor_analytics"), ("sip-market", "sip_market_trends"),
+         ("projections", "projections")]
 
 
 def capture(url):

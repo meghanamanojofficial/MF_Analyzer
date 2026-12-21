@@ -100,6 +100,17 @@ Import a JSON theme with `dataColors` in this fixed order: `#257de0 #f47230 #00b
 
 **Why no dual axis.** The brief asks for SIP inflow (bars) and Nifty 50 (line) on two y-axes. With two independent axes, the chosen axis ranges, not the data, decide how closely the two series appear to move together. Indexing both to 100 at the first selected month puts them on one honest scale. If a reviewer insists on the brief's version, use the "Line and clustered column" visual with the secondary axis, and state both axis ranges in the subtitle.
 
+### Page 5 (optional): Projections
+Monte Carlo results from Day 6, for all 40 funds. Import `monte_carlo_bands.csv` (growth of ₹1 about every month for 5 years: `p5`, `p25`, `p50`, `p75`, `p95`, `prob_loss_pct`) and `monte_carlo_summary.csv` (year-end values of ₹1 lakh), both related to `fund_dim` on `amfi_code`.
+
+| Visual | Fields | Notes |
+|---|---|---|
+| What-if parameter | `Investment` (1,000 to 1,00,00,000, default 1,00,000) | `Value p50 = SUM(monte_carlo_bands[p50]) * Investment[Investment Value]`, same for p5/p25/p75/p95 |
+| Area/line chart | X `years`; Y the five scaled percentiles | shade p5-p95 and p25-p75, median as a line |
+| 4 KPI cards | median, p5 and p95 at the horizon; `prob_loss_pct` | filter `years` = horizon |
+| Dot plot / bar | `short_name`, `median_value_inr` for the selected sub-category, year = horizon | highlight the selected fund |
+| **Slicers** | `fund_dim[sub_category]`, `fund_dim[short_name]` (single select), horizon `years` (1-5) | |
+
 ## 6. Export
 
 File > Export > PDF for `Dashboard.pdf`, and File > Export > PowerPoint or a screen capture for one PNG per page. Save as `dashboard/bluestock_mf_dashboard.pbix`.

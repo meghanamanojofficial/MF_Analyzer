@@ -338,7 +338,7 @@ def build():
                 "2-4 slicers; clicking a row of the fund scorecard drills through to that fund's NAV against its benchmark."),
               p("The brief's dual-axis SIP vs Nifty 50 chart is replaced by both series indexed to 100 on one axis (with a "
                 "toggle for two aligned panels), because with two independent y-axes the chosen ranges, not the data, decide "
-                "how closely the lines appear to move together.")]
+                "how closely the lines appear to move together. A fifth page, Projections, shows the Day 6 Monte Carlo for any fund, investment amount and 1-5 year horizon, with its sub-category peers.")]
     for i, (f, cap) in enumerate([("page1_industry_overview", "Page 1, Industry Overview: KPI cards, AUM trend, AUM by fund house, folios."),
                                   ("page2_fund_performance", "Page 2, Fund Performance: return vs risk, Sharpe by sub-category, scorecard with drill-through."),
                                   ("page3_investor_analytics", "Page 3, Investor Analytics: amount by state, transaction mix, SIP by age, monthly volume."),
@@ -386,7 +386,7 @@ def build():
               p("A bootstrap Monte Carlo (5,000 paths, 5 years) puts the median value of ₹1 lakh at ₹3.4-4.7 lakh for three category "
                 "leaders, which extrapolates the simulated 28-36% returns. The max-Sharpe mix of 5 equity funds projects a 25.9% return "
                 "at 8.1% volatility against 14.4-25.7% for single funds, because the funds are uncorrelated (r between -0.03 and 0.04). "
-                "Both are method demonstrations, not forecasts."),
+                "Both are method demonstrations, not forecasts. The dashboard's Projections page runs the same per-fund simulation for all 40 funds."),
               figure(FIG / "day6" / "efficient_frontier.png", "Figure 16. Efficient frontier for 5 equity funds.", max_height=7.5 * cm),
               PageBreak()]
 
@@ -426,7 +426,7 @@ def build():
     # ---- 11 reproducibility
     story += [p("11. Reproducibility and deliverables", "h1"),
               p("<font face='DejaVu-Bold'>pip install -r requirements.txt → python run_pipeline.py → streamlit run dashboard/app.py</font> "
-                "rebuilds every CSV, the database and the dashboard data in about 10 seconds; python -m unittest discover tests "
+                "rebuilds every CSV, the database and the dashboard data in about 11 seconds; python -m unittest discover tests "
                 "runs the formula, recommender and API tests."),
               table([["Brief deliverable", "File(s)"],
                      ["D1 ETL pipeline script", "scripts/etl_pipeline.py, scripts/clean_data.py, run_pipeline.py"],

@@ -140,7 +140,7 @@ def build():
         size=14)
 
     # 4 architecture
-    s = base_slide(prs, "Architecture", "One command, python run_pipeline.py, rebuilds everything in about 6 seconds", 4)
+    s = base_slide(prs, "Architecture", "One command, python run_pipeline.py, rebuilds everything in about 11 seconds", 4)
     add_image(s, FIG / "day7" / "architecture.png", Inches(0.6), Inches(1.5), Inches(12.1), Inches(4.2))
     add_text(s, Inches(0.7), Inches(5.9), Inches(12), Inches(1), [
         "Star schema: dim_fund + dim_date and 9 fact tables, foreign keys verified (0 violations) · 10 analytical SQL queries · Flask API with 7 JSON endpoints"],
@@ -191,7 +191,7 @@ def build():
     s = base_slide(prs, "Dashboard: industry and fund performance", "Streamlit app · KPI cards · 2-4 slicers per page · drill-through to NAV vs benchmark", 9)
     add_image(s, SHOTS / "page1_industry_overview.png", Inches(0.5), Inches(1.45), Inches(6.1), Inches(5.45))
     add_image(s, SHOTS / "page2_fund_performance.png", Inches(6.75), Inches(1.45), Inches(6.1), Inches(5.45))
-    s = base_slide(prs, "Dashboard: investors and SIP & market trends", "Power BI build spec and data included (dashboard/POWERBI_SPEC.md)", 10)
+    s = base_slide(prs, "Dashboard: investors and SIP & market trends", "Plus a Projections page (Monte Carlo) · Power BI build spec and data in dashboard/", 10)
     add_image(s, SHOTS / "page3_investor_analytics.png", Inches(0.5), Inches(1.45), Inches(6.1), Inches(5.45))
     add_image(s, SHOTS / "page4_sip_market_trends.png", Inches(6.75), Inches(1.45), Inches(6.1), Inches(5.45))
 

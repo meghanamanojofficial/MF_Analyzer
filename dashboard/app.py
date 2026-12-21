@@ -1,10 +1,11 @@
-"""Day 5: Bluestock MF Analytics dashboard (Streamlit version of the 4 Power BI pages).
+"""Day 5: Bluestock MF Analytics dashboard (Streamlit version of the 4 Power BI pages, plus Projections).
 
 Pages
   1. Industry Overview       KPI cards, industry AUM trend, AUM by fund house
   2. Fund Performance        return vs risk scatter, sortable scorecard, drill-through to NAV vs benchmark
   3. Investor Analytics      amount by state, transaction mix, avg SIP by age, monthly volume
   4. SIP & Market Trends     SIP inflow vs Nifty 50, category inflow heatmap, top categories FY25
+  5. Projections             Monte Carlo fan chart for one fund and its sub-category peers (bonus)
 
 Every page has at least two slicers in the sidebar. The data comes from the
 tables in dashboard/data/ (built by prepare_dashboard_data.py, which this app
@@ -326,11 +327,87 @@ def sip_market_trends():
     right.plotly_chart(pad_x(style(fig, 420), top5["net_inflow_crore"]), width="stretch")
 
 
+# ---------- page 5 ----------
+
+def projections():
+    """Page 5: Monte Carlo projection of an investment in one fund, with a peer comparison."""
+    d = load()
+    card, bands, summary = d["fund_scorecard.csv"], d["monte_carlo_bands.csv"], d["monte_carlo_summary.csv"]
+    header("Projections", "Monte Carlo: 5,000 bootstrap paths per fund, built from its last 3 years of daily returns")
+
+    subs = sorted(card["sub_category"].unique())
+    sub = st.sidebar.selectbox("Sub-category", subs, index=subs.index("Large Cap"), key="p5_sub")
+    peers = card[card["sub_category"] == sub].sort_values("overall_rank")
+    names = dict(zip(peers["short_name"], peers["amfi_code"]))
+    fund_name = st.sidebar.selectbox("Fund", list(names), key="p5_fund")
+    amount = st.sidebar.number_input("Investment (₹)", min_value=1_000, max_value=10_000_000, value=100_000,
+                                     step=10_000, key="p5_amount")
+    horizon = st.sidebar.select_slider("Horizon (years)", options=[1, 2, 3, 4, 5], value=5, key="p5_years")
+    code = names[fund_name]
+
+    b = bands[(bands["amfi_code"] == code) & (bands["years"] <= horizon + 1e-9)].copy()
+    for col in ["p5", "p25", "p50", "p75", "p95"]:
+        b[col] *= amount
+    end = b.iloc[-1]
+    cagr = ((end["p50"] / amount) ** (1 / horizon) - 1) * 100
+
+    k = st.columns(4)
+    k[0].metric(f"Median value after {horizon} yr", f"₹{end['p50']:,.0f}", f"{(end['p50'] / amount - 1) * 100:+.0f}%",
+                border=True)
+    k[1].metric("Likely range (5th-95th pct)", f"₹{end['p5'] / 1e5:,.1f}L – ₹{end['p95'] / 1e5:,.1f}L", border=True)
+    k[2].metric("Chance of a loss", f"{end['prob_loss_pct']:.1f}%", border=True)
+    k[3].metric("Median CAGR", f"{cagr:.1f}%", border=True)
+
+    x = b["years"]
+    fig = go.Figure()
+    fig.add_scatter(x=x, y=b["p95"], line=dict(width=0), showlegend=False, hoverinfo="skip")
+    fig.add_scatter(x=x, y=b["p5"], fill="tonexty", fillcolor="rgba(37,125,224,0.12)", line=dict(width=0),
+                    name="5th-95th percentile")
+    fig.add_scatter(x=x, y=b["p75"], line=dict(width=0), showlegend=False, hoverinfo="skip")
+    fig.add_scatter(x=x, y=b["p25"], fill="tonexty", fillcolor="rgba(37,125,224,0.30)", line=dict(width=0),
+                    name="25th-75th percentile")
+    fig.add_scatter(x=x, y=b["p50"], line=dict(color=SERIES[0], width=2.5), name="Median")
+    fig.add_hline(y=amount, line=dict(color=INK_2, dash="dot", width=1),
+                  annotation_text=f"Invested ₹{amount:,.0f}", annotation_position="bottom right")
+    for col, label in [("p95", "95th"), ("p50", "median"), ("p5", "5th")]:
+        fig.add_annotation(x=end["years"], y=end[col], text=f" {label}: ₹{end[col]:,.0f}", showarrow=False,
+                           xanchor="left", font=dict(size=11, color=SERIES[0] if col == "p50" else INK_2))
+    fig.update_layout(title=f"{fund_name}: projected value of ₹{amount:,.0f}", xaxis_title="Years",
+                      yaxis_title="Value (₹)", hovermode="x unified")
+    fig.update_xaxes(range=[0, horizon * 1.22], dtick=1)
+    left, right = st.columns([3, 2])
+    left.plotly_chart(style(fig, 420), width="stretch")
+
+    peer = summary[(summary["year"] == horizon) & summary["amfi_code"].isin(peers["amfi_code"])] \
+        .merge(peers[["amfi_code", "short_name"]], on="amfi_code").sort_values("median_value_inr")
+    scale = amount / 100_000
+    fig = go.Figure()
+    fig.add_scatter(x=peer["median_value_inr"] * scale, y=peer["short_name"], mode="markers",
+                    marker=dict(size=10, color=[SERIES[1] if c == code else SERIES[0] for c in peer["amfi_code"]]),
+                    error_x=dict(type="data", symmetric=False, color="#9a9a9a", thickness=1.2,
+                                 array=(peer["p95_value_inr"] - peer["median_value_inr"]) * scale,
+                                 arrayminus=(peer["median_value_inr"] - peer["p5_value_inr"]) * scale),
+                    customdata=peer[["prob_loss_pct", "median_cagr_pct"]],
+                    hovertemplate="%{y}<br>median ₹%{x:,.0f}<br>loss chance %{customdata[0]:.1f}%"
+                                  "<br>median CAGR %{customdata[1]:.1f}%<extra></extra>", showlegend=False)
+    fig.add_vline(x=amount, line=dict(color=INK_2, dash="dot", width=1))
+    fig.update_layout(title=f"{sub} peers after {horizon} yr: median and 5th-95th range",
+                      xaxis_title="Value (₹)", height=420)
+    right.plotly_chart(style(fig, max(300, 60 + 34 * len(peer))), width="stretch")
+
+    past = peers.loc[peers["amfi_code"] == code, "cagr_3yr_pct"].iloc[0]
+    st.warning(f"**Read the spread, not the level.** The projection replays this fund's last 3 years, when the "
+               f"simulated NAV compounded at {past:.1f}% a year, and assumes days are independent. 12 of the 40 funds in this "
+               "dataset returned 25-35% a year, far above any realistic long-run equity return, so treat the "
+               "projected values as a method demonstration. Not investment advice.")
+
+
 pages = [
     st.Page(industry_overview, title="Industry Overview", icon=":material/account_balance:", url_path="industry", default=True),
     st.Page(fund_performance, title="Fund Performance", icon=":material/query_stats:", url_path="performance"),
     st.Page(investor_analytics, title="Investor Analytics", icon=":material/groups:", url_path="investors"),
     st.Page(sip_market_trends, title="SIP & Market Trends", icon=":material/trending_up:", url_path="sip-market"),
+    st.Page(projections, title="Projections", icon=":material/insights:", url_path="projections"),
 ]
 st.sidebar.markdown(f"<span style='color:{SERIES[0]};font-weight:700;font-size:18px'>Bluestock MF Analytics</span>",
                     unsafe_allow_html=True)

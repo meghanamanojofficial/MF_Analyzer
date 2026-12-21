@@ -13,7 +13,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-python run_pipeline.py                 # ETL + SQLite + SQL queries + Day 4 metrics + Day 6 analytics + dashboard data (~6 s)
+python run_pipeline.py                 # ETL + SQLite + SQL queries + Day 4 metrics + Day 6 analytics + dashboard data (~11 s)
 streamlit run dashboard/app.py         # interactive dashboard at http://localhost:8501
 python api/app.py                      # JSON API at http://127.0.0.1:5000
 python scripts/recommender.py --risk Moderate
@@ -33,7 +33,7 @@ Options: `python run_pipeline.py --fetch-live` also fetches live NAVs from mfapi
 
 ## How to open the dashboard
 
-- **Streamlit (built):** `streamlit run dashboard/app.py`. Four pages with KPI cards, sidebar slicers and drill-through from the fund scorecard to the NAV vs benchmark chart.
+- **Streamlit (built):** `streamlit run dashboard/app.py`. The brief's four pages, with KPI cards, sidebar slicers and drill-through from the fund scorecard to the NAV vs benchmark chart, plus a fifth **Projections** page: a Monte Carlo fan chart for any fund, amount and horizon.
 - **Power BI (spec):** load the CSVs in `dashboard/data/` and follow `dashboard/POWERBI_SPEC.md` (model, DAX measures, theme and every visual). Power BI Desktop runs on Windows only.
 
 ## Day 1: Data ingestion
@@ -86,12 +86,13 @@ python scripts/compute_metrics.py   # writes all metric CSVs to reports/performa
 
 ```bash
 python dashboard/prepare_dashboard_data.py   # dashboard-ready CSVs -> dashboard/data/
-streamlit run dashboard/app.py               # 4-page interactive dashboard at http://localhost:8501
+streamlit run dashboard/app.py               # interactive dashboard (4 pages + Projections) at http://localhost:8501
 ```
 
 - `dashboard/app.py`: Streamlit version of the 4 dashboard pages (Industry Overview, Fund Performance, Investor Analytics, SIP & Market Trends), with KPI cards, 2-4 slicers per page and drill-through from the fund scorecard to the NAV vs benchmark chart.
 - `dashboard/POWERBI_SPEC.md`: page-by-page build spec (model, DAX measures, theme, visuals) for the Power BI `.pbix`, which needs Power BI Desktop on Windows.
 - `dashboard/Dashboard.pdf` and `dashboard/screenshots/`: exported pages.
+- A fifth page, Projections, shows the Day 6 Monte Carlo for every fund: pick a sub-category, fund, amount (₹) and horizon (1-5 years) to see the median, 25th-75th and 5th-95th percentile paths, the chance of a loss, and the fund's peers. It uses the same per-fund seeded simulation as `reports/advanced/monte_carlo_projection.csv`.
 - The SIP vs Nifty 50 chart uses one indexed axis instead of the brief's dual axis; see `dashboard/README.md`.
 
 ## Day 6: Advanced analytics

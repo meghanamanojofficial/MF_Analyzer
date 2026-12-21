@@ -10,6 +10,7 @@ these CSVs to reports/advanced/:
   sip_continuity.csv          investors with 6+ SIPs: gaps between SIPs and an at-risk flag
   sector_hhi.csv              Herfindahl-Hirschman Index of sector weights per equity fund
   monte_carlo_projection.csv  bonus: 5-year bootstrap projection of Rs 1 lakh for 3 funds
+                              (dashboard/prepare_dashboard_data.py runs the same simulation for all 40)
   efficient_frontier.csv      bonus: Markowitz frontier for the same 5 equity funds
   random_portfolios.csv       bonus: 5,000 random long-only portfolios of those funds
   optimal_portfolios.csv      bonus: max-Sharpe and min-volatility weights
@@ -191,21 +192,48 @@ def sector_hhi(hold, fund):
     return meta.join(out, how="inner").reset_index().sort_values("hhi", ascending=False)
 
 
+def simulate_paths(returns, code, years=5, n_paths=5000):
+    """Bootstrap paths of growth per Rs 1: daily returns sampled with replacement from the last 3 years.
+
+    Each fund gets its own random generator seeded with (SEED, amfi_code), so a fund's paths are
+    the same whichever other funds are simulated (the notebook and the dashboard agree).
+    Returns an (n_paths, years * 252) array of cumulative growth factors.
+    """
+    rng = np.random.default_rng([SEED, int(code)])
+    hist = returns.dropna().iloc[-3 * TRADING_DAYS:].to_numpy()
+    draws = rng.choice(hist, size=(n_paths, years * TRADING_DAYS), replace=True)
+    return np.cumprod(1 + draws, axis=1)
+
+
+def summarise_years(code, growth, start_value=100_000):
+    """5th/50th/95th percentile value, chance of a loss and median CAGR at each year end."""
+    rows = []
+    for year in range(1, growth.shape[1] // TRADING_DAYS + 1):
+        vals = start_value * growth[:, year * TRADING_DAYS - 1]
+        p5, p50, p95 = np.percentile(vals, [5, 50, 95])
+        rows.append({"amfi_code": code, "year": year, "p5_value_inr": p5, "median_value_inr": p50,
+                     "p95_value_inr": p95, "prob_loss_pct": (vals < start_value).mean() * 100,
+                     "median_cagr_pct": ((p50 / start_value) ** (1 / year) - 1) * 100})
+    return rows
+
+
+def summarise_bands(code, growth, step_days=21):
+    """Percentile bands of the growth of Rs 1 every `step_days` trading days (about monthly)."""
+    rows = [{"amfi_code": code, "trading_day": 0, "years": 0.0, "p5": 1.0, "p25": 1.0, "p50": 1.0,
+             "p75": 1.0, "p95": 1.0, "prob_loss_pct": 0.0}]
+    for day in range(step_days, growth.shape[1] + 1, step_days):
+        vals = growth[:, day - 1]
+        p5, p25, p50, p75, p95 = np.percentile(vals, [5, 25, 50, 75, 95])
+        rows.append({"amfi_code": code, "trading_day": day, "years": day / TRADING_DAYS, "p5": p5, "p25": p25,
+                     "p50": p50, "p75": p75, "p95": p95, "prob_loss_pct": (vals < 1).mean() * 100})
+    return rows
+
+
 def monte_carlo(rets, codes, years=5, n_paths=5000, start_value=100_000):
-    """Bootstrap daily returns (sampled with replacement from the last 3 years) into 5-year paths."""
-    rng = np.random.default_rng(SEED)
-    n = years * TRADING_DAYS
+    """Year-end projection of Rs 1 lakh for each fund (see simulate_paths)."""
     rows = []
     for code in codes:
-        hist = rets[code].dropna().iloc[-3 * TRADING_DAYS:].to_numpy()
-        draws = rng.choice(hist, size=(n_paths, n), replace=True)
-        paths = start_value * np.cumprod(1 + draws, axis=1)
-        for year in range(1, years + 1):
-            vals = paths[:, year * TRADING_DAYS - 1]
-            p5, p50, p95 = np.percentile(vals, [5, 50, 95])
-            rows.append({"amfi_code": code, "year": year, "p5_value_inr": p5, "median_value_inr": p50,
-                         "p95_value_inr": p95, "prob_loss_pct": (vals < start_value).mean() * 100,
-                         "median_cagr_pct": ((p50 / start_value) ** (1 / year) - 1) * 100})
+        rows += summarise_years(code, simulate_paths(rets[code], code, years, n_paths), start_value)
     return pd.DataFrame(rows)
 
 

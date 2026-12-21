@@ -55,6 +55,25 @@ class TestFormulas(unittest.TestCase):
         self.assertAlmostEqual(aa.sector_hhi(hold, fund)["hhi"].iloc[0], 0.25)
 
 
+class TestMonteCarlo(unittest.TestCase):
+    def test_paths_depend_only_on_the_fund(self):
+        """Each fund has its own seed, so results don't change with the order funds are simulated in."""
+        r = pd.Series(np.random.default_rng(0).normal(0.0005, 0.01, 800))
+        a = aa.simulate_paths(r, "120504", years=1, n_paths=200)
+        b = aa.simulate_paths(r, "120504", years=1, n_paths=200)
+        c = aa.simulate_paths(r, "119094", years=1, n_paths=200)
+        self.assertTrue(np.array_equal(a, b))
+        self.assertFalse(np.array_equal(a, c))
+
+    def test_dashboard_matches_day6(self):
+        """The dashboard's all-fund simulation reproduces reports/advanced/monte_carlo_projection.csv."""
+        adv = pd.read_csv(ROOT / "reports" / "advanced" / "monte_carlo_projection.csv", dtype={"amfi_code": str})
+        dash = pd.read_csv(ROOT / "dashboard" / "data" / "monte_carlo_summary.csv", dtype={"amfi_code": str})
+        m = adv.merge(dash, on=["amfi_code", "year"], suffixes=("_adv", "_dash"))
+        self.assertEqual(len(m), len(adv))
+        self.assertLess((m["median_value_inr_adv"] - m["median_value_inr_dash"]).abs().max(), 0.01)
+
+
 class TestNavMerge(unittest.TestCase):
     def test_merge_adds_new_dates_and_prefers_fresh_values(self):
         old = pd.DataFrame({"date": pd.to_datetime(["2026-01-01", "2026-01-02"]), "nav": [10.0, 11.0]})
