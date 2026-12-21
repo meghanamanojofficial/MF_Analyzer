@@ -11,6 +11,7 @@ Every script runs from the repo root (`python scripts/<name>.py`) and uses paths
 | `run_queries.py` | 2 | Runs the 10 queries in `sql/queries.sql` | `reports/sql_query_results.md` |
 | `compute_metrics.py` | 4 | Returns, CAGR, Sharpe, Sortino, alpha/beta, max drawdown, scorecard, tracking error | `reports/performance/*.csv` |
 | `advanced_analytics.py` | 6 | VaR/CVaR, rolling Sharpe, cohorts, SIP continuity, sector HHI, Monte Carlo, Markowitz | `reports/advanced/*.csv` |
+| `scheduled_nav_update.py` | bonus | Weekday 8 PM IST live NAV update: fetch, name-check, merge into the raw files, write a summary; `--install-cron` / `--remove-cron` manage the schedule | `data/raw/nav_<code>.csv`, `data/processed/live_nav_summary.csv`, `logs/nav_update.log` |
 | `recommender.py` | 6 | Top 3 funds by Sharpe for a Low / Moderate / High risk appetite (`--risk`, `--top`) | console |
 
 Conventions: 252 trading days a year, risk-free rate 6.5%, units in column names (`_pct`, `_crore`, `_lakh_crore`, `_inr`).

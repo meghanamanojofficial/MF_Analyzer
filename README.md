@@ -113,12 +113,22 @@ python scripts/recommender.py          # top 3 funds by Sharpe for Low / Moderat
 - `tests/test_smoke.py`: unit tests for the formulas, the recommender and the API.
 - Every folder has a README, and every script has docstrings.
 
+## Bonus: scheduled live NAV update
+
+```bash
+python scripts/scheduled_nav_update.py                 # one update now
+python scripts/scheduled_nav_update.py --install-cron  # every weekday at 20:00 IST (converted to local time)
+python scripts/scheduled_nav_update.py --remove-cron
+```
+
+Each run fetches the 6 live schemes from mfapi.in, checks each scheme name, merges new dates into `data/raw/nav_<code>.csv` (a failed or mismatched fetch never overwrites a file), and writes `data/processed/live_nav_summary.csv` (latest NAV, 1-day and 1-year change). It logs to `logs/nav_update.log` (git-ignored); `--with-pipeline` also runs `run_pipeline.py`. Cron only runs while the machine (on WSL, the WSL instance) is on. The live NAVs use real AMFI codes and are kept separate from the simulated dataset.
+
 ## Project structure
 
 ```
 run_pipeline.py  master script: rebuilds every output
 data/raw/        10 provided CSVs (01_ to 10_, read-only) + live nav_<code>.csv files
-data/processed/  clean_*.csv, the 10 cleaned datasets
+data/processed/  clean_*.csv, the 10 cleaned datasets, + live_nav_summary.csv
 data/db/         bluestock_mf.db SQLite database (not committed; rebuilt by run_pipeline.py)
 scripts/         ETL, metrics, advanced analytics and recommender scripts
 notebooks/       01-05 Jupyter notebooks (ingestion, cleaning, EDA, performance, advanced analytics)
@@ -127,4 +137,5 @@ dashboard/       Streamlit app, Power BI spec, dashboard data, screenshots, Dash
 api/             Flask JSON API
 reports/         final report and deck, data quality and cleaning logs, metric CSVs, figures/
 tests/           unit tests
+logs/            scheduled NAV update logs (not committed)
 ```

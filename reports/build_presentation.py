@@ -211,7 +211,7 @@ def build():
         "High risk: Axis, HDFC, ICICI Pru Midcap (Sharpe 1.16-1.24) over small caps",
         "Low risk: ICICI Pru Liquid is the only Low-grade fund above the risk-free rate",
         "Track SIP continuity per mandate and grow B30 (a third of value)",
-        "Swap in real AMFI NAVs and schedule the pipeline daily before production use"], size=14)
+        "Swap in real AMFI NAVs before production use; the weekday 8 PM live NAV update is already scheduled"], size=14)
 
     # 12 thank you
     s = prs.slides.add_slide(prs.slide_layouts[6])

@@ -217,7 +217,7 @@ def build():
                      ["Report, slides, documentation", "This report, 12 slides, READMEs", "reports/, README.md"]],
                     [6.3 * cm, 4 * cm, 6.7 * cm], align_right_from=9),
               Spacer(1, 0.3 * cm),
-              p("Bonus items completed: the Streamlit app, a Monte Carlo projection, a Markowitz efficient frontier, and a "
+              p("Bonus items completed: the Streamlit app, a scheduled weekday 8 PM IST live NAV update from mfapi.in (scripts/scheduled_nav_update.py, installed as a cron job), a Monte Carlo projection, a Markowitz efficient frontier, and a "
                 "Flask API with 7 JSON endpoints (asked for in the preboarding guide)."),
               p("Timeline", "h2"),
               table([["Day", "Focus", "Main outputs"],
@@ -407,7 +407,7 @@ def build():
         "(the live fetcher already works) before showing results to users.",
         "Track SIP continuity per investor and mandate, not across funds, and alert on missed instalments; the 35-day rule only works on mandate data.",
         "Grow B30 participation: B30 cities give a third of transaction value with similar ticket sizes.",
-        "Schedule run_pipeline.py --fetch-live daily (a cron job at 8 PM on weekdays) to keep NAVs current; the brief lists this as a bonus.",
+        "Keep NAVs current with the scheduled update (scripts/scheduled_nav_update.py, weekdays at 8 PM IST), and run it on a server rather than a laptop so it never misses a day.",
     ])
 
     # ---- 10 limitations
@@ -436,7 +436,7 @@ def build():
                      ["D5 Interactive dashboard", "dashboard/app.py, POWERBI_SPEC.md, Dashboard.pdf, screenshots/"],
                      ["D6 Advanced analytics", "notebooks/05_advanced_analytics.ipynb, reports/advanced/*.csv, scripts/recommender.py"],
                      ["D7 Final report + slides", "reports/Final_Report.pdf, reports/Presentation.pptx"],
-                     ["Extra", "api/app.py (Flask API), tests/test_smoke.py, per-folder READMEs"]],
+                     ["Extra", "api/app.py (Flask API), scripts/scheduled_nav_update.py (8 PM NAV cron), tests/, per-folder READMEs"]],
                     [5 * cm, 12 * cm], align_right_from=9)]
 
     doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.9 * cm,

@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "api"))
 import advanced_analytics as aa  # noqa: E402
 import compute_metrics as cm  # noqa: E402
 import recommender  # noqa: E402
+import scheduled_nav_update as snu  # noqa: E402
 from app import app  # noqa: E402
 
 
@@ -49,6 +50,20 @@ class TestFormulas(unittest.TestCase):
         fund = pd.DataFrame({"amfi_code": ["1"], "scheme_name": ["X"], "category": ["Equity"],
                              "sub_category": ["Large Cap"], "plan": ["Direct"]})
         self.assertAlmostEqual(aa.sector_hhi(hold, fund)["hhi"].iloc[0], 0.25)
+
+
+class TestNavMerge(unittest.TestCase):
+    def test_merge_adds_new_dates_and_prefers_fresh_values(self):
+        old = pd.DataFrame({"date": pd.to_datetime(["2026-01-01", "2026-01-02"]), "nav": [10.0, 11.0]})
+        new = pd.DataFrame({"date": pd.to_datetime(["2026-01-02", "2026-01-05"]), "nav": [11.5, 12.0]})
+        merged = snu.merge_nav(old, new)
+        self.assertEqual(len(merged), 3)
+        self.assertEqual(merged.loc[merged["date"] == "2026-01-02", "nav"].item(), 11.5)
+        self.assertTrue(merged["date"].is_monotonic_increasing)
+
+    def test_merge_without_existing_file(self):
+        new = pd.DataFrame({"date": pd.to_datetime(["2026-01-05"]), "nav": [12.0]})
+        self.assertIs(snu.merge_nav(None, new), new)
 
 
 class TestRecommender(unittest.TestCase):
