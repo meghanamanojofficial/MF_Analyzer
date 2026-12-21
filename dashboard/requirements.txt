@@ -1,0 +1,6 @@
+# Streamlit Community Cloud installs this file (it sits next to app.py), not the root requirements.txt.
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.2.0
+scipy==1.18.1
