@@ -1,0 +1,4 @@
+portfolio,return_pct,volatility_pct,sharpe_ratio
+max_sharpe,25.9126,8.141,2.3846
+min_volatility,23.701,7.6634,2.2446
+equal_weight,24.8761,8.3696,2.1956

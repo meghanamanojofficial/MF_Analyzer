@@ -68,6 +68,17 @@ streamlit run dashboard/app.py               # 4-page interactive dashboard at h
 - `dashboard/Dashboard.pdf` and `dashboard/screenshots/`: exported pages.
 - The SIP vs Nifty 50 chart uses one indexed axis instead of the brief's dual axis; see `dashboard/README.md`.
 
+## Day 6: Advanced analytics
+
+```bash
+python scripts/advanced_analytics.py   # VaR/CVaR, rolling Sharpe, cohorts, SIP continuity, HHI, Monte Carlo, Markowitz
+python scripts/recommender.py          # top 3 funds by Sharpe for Low / Moderate / High risk appetite
+```
+
+- `notebooks/05_advanced_analytics.ipynb` (the brief's Advanced_Analytics notebook) explains each analysis and ends with 7 findings.
+- Outputs in `reports/advanced/`: `var_cvar_report.csv`, `rolling_sharpe.csv`, `cohort_analysis.csv`, `cohort_quarterly.csv`, `sip_continuity.csv`, `sector_hhi.csv`, plus the bonus `monte_carlo_projection.csv`, `efficient_frontier.csv`, `optimal_portfolios.csv`. Charts, including `rolling_sharpe_chart.png` and `sector_hhi.png`, are in `reports/figures/day6/`.
+- Caveats: 97.8% of investors with 6+ SIPs are flagged at-risk because the simulated SIP dates are not monthly mandates, and the 2024 cohort includes everyone who invested before the transaction data starts.
+
 ## Project structure
 
 ```

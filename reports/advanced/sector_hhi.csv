@@ -1,0 +1,35 @@
+amfi_code,scheme_name,sub_category,plan,n_sectors,hhi,hhi_points,effective_sectors,top_sector,top_sector_weight_pct,n_stocks,stock_hhi,concentration
+119092,Axis Bluechip Fund - Regular - Growth,Large Cap,Regular,7,0.2968,2968.2845,3.3689,IT,48.6949,10,0.2065,High
+148569,Mirae Asset Tax Saver Fund - Regular - Growth,ELSS,Regular,7,0.2551,2550.9397,3.9201,Banking,39.828,9,0.1495,High
+125498,HDFC Mid-Cap Opportunities Fund - Direct - Growth,Mid Cap,Direct,6,0.2532,2531.55,3.9501,Banking,41.2,8,0.1524,High
+102887,UTI Flexi Cap Fund - Regular - Growth,Flexi Cap,Regular,6,0.2513,2513.3228,3.9788,Pharma,39.0361,10,0.1298,High
+149323,DSP Midcap Fund - Regular - Growth,Mid Cap,Regular,7,0.2411,2410.7664,4.1481,Pharma,41.34,9,0.1416,Moderate
+120505,ICICI Pru Midcap Fund - Regular - Growth,Mid Cap,Regular,7,0.2386,2385.9959,4.1911,Pharma,40.7419,8,0.1575,Moderate
+118635,Nippon India ETF Nifty 50 BeES,Index/ETF,Direct,6,0.2375,2375.4428,4.2097,IT,39.3539,8,0.136,Moderate
+119599,SBI Small Cap Fund - Direct Plan - Growth,Small Cap,Direct,7,0.2324,2323.612,4.3036,Banking,34.08,8,0.1748,Moderate
+120506,ICICI Pru Value Discovery Fund - Regular - Growth,Value,Regular,7,0.2314,2313.7178,4.322,Banking,30.3939,9,0.1537,Moderate
+100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,Mid Cap,Regular,7,0.2276,2276.4744,4.3928,Banking,35.97,9,0.1476,Moderate
+119552,SBI Bluechip Fund - Direct Plan - Growth,Large Cap,Direct,7,0.2275,2274.6286,4.3963,Automobile,32.4768,11,0.108,Moderate
+101207,ABSL Small Cap Fund - Regular - Growth,Small Cap,Regular,6,0.2228,2227.7106,4.4889,Pharma,35.0735,8,0.2007,Moderate
+118633,Nippon India Large Cap Fund - Direct - Growth,Large Cap,Direct,7,0.2212,2212.0032,4.5208,Banking,34.18,11,0.1215,Moderate
+120504,ICICI Pru Bluechip Fund - Direct - Growth,Large Cap,Direct,8,0.2212,2211.6879,4.5214,Banking,35.6064,11,0.1087,Moderate
+148568,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Large & Mid Cap,Regular,6,0.2181,2181.2947,4.5844,Banking,33.8034,8,0.168,Moderate
+120841,Kotak Bluechip Fund - Regular - Growth,Large Cap,Regular,7,0.2158,2158.4998,4.6328,Pharma,27.4573,10,0.1497,Moderate
+118632,Nippon India Large Cap Fund - Regular - Growth,Large Cap,Regular,6,0.2072,2071.7606,4.8268,Telecom,30.4339,8,0.1682,Moderate
+148567,Mirae Asset Large Cap Fund - Regular - Growth,Large Cap,Regular,6,0.2013,2012.8841,4.968,Banking,30.7831,8,0.1386,Moderate
+149324,DSP Small Cap Fund - Regular - Growth,Small Cap,Regular,9,0.1887,1887.0082,5.2994,Pharma,32.52,12,0.1187,Moderate
+119598,SBI Small Cap Fund - Regular Plan - Growth,Small Cap,Regular,7,0.1881,1881.2247,5.3157,IT,31.8432,12,0.1074,Moderate
+119093,Axis Bluechip Fund - Direct - Growth,Large Cap,Direct,8,0.1842,1842.332,5.4279,IT,26.67,10,0.1309,Moderate
+149322,DSP Top 100 Equity Fund - Regular - Growth,Large Cap,Regular,7,0.1827,1827.3187,5.4725,Banking,28.6429,9,0.1344,Moderate
+120503,ICICI Pru Bluechip Fund - Regular - Growth,Large Cap,Regular,7,0.1822,1821.675,5.4895,FMCG,30.67,8,0.1409,Moderate
+102885,UTI Nifty 50 Index Fund - Regular - Growth,Index,Regular,8,0.1807,1807.1202,5.5337,Utilities,28.95,9,0.1747,Moderate
+100016,HDFC Top 100 Fund - Regular Plan - Growth,Large Cap,Regular,8,0.1806,1805.8808,5.5375,IT,25.9,10,0.1395,Moderate
+101206,ABSL Frontline Equity Fund - Regular - Growth,Large Cap,Regular,7,0.18,1800.0625,5.5554,Banking,25.0875,10,0.1293,Moderate
+119094,Axis Midcap Fund - Regular - Growth,Mid Cap,Regular,6,0.1751,1750.6524,5.7122,FMCG,23.1677,9,0.1364,Moderate
+125497,HDFC Top 100 Fund - Direct Plan - Growth,Large Cap,Direct,7,0.1724,1724.1088,5.8001,IT,26.92,8,0.1366,Moderate
+120842,Kotak Emerging Equity Fund - Regular - Growth,Mid Cap,Regular,8,0.1621,1620.9431,6.1692,Automobile,26.6627,10,0.1275,Moderate
+118634,Nippon India Small Cap Fund - Regular - Growth,Small Cap,Regular,8,0.1603,1602.9924,6.2383,FMCG,25.23,10,0.1084,Moderate
+119095,Axis Small Cap Fund - Regular - Growth,Small Cap,Regular,8,0.1596,1596.1421,6.2651,IT,24.2524,11,0.1096,Moderate
+119551,SBI Bluechip Fund - Regular Plan - Growth,Large Cap,Regular,8,0.1425,1424.9104,7.018,Utilities,21.33,10,0.1187,Low
+120843,Kotak Flexicap Fund - Regular - Growth,Flexi Cap,Regular,9,0.1362,1362.0616,7.3418,Utilities,19.94,10,0.1287,Low
+102886,UTI Mid Cap Fund - Regular - Growth,Mid Cap,Regular,10,0.1241,1240.6986,8.06,Consumer Goods,18.9938,11,0.1147,Low

@@ -1,0 +1,3 @@
+cohort_year,investors,transactions,sip_txns,avg_sip_amount_inr,total_invested_inr,total_redeemed_inr,net_invested_inr,invested_per_investor_inr,sip_share_of_invested_pct,equity_share_of_invested_pct,top_sub_category,top_sub_category_share_pct,top_fund,t30_investor_pct,most_common_age_group,share_of_investors_pct
+2024,4803,32499,19549,10996.8858,2258062304,1233062883,1024999421,470135.8118,9.5205,84.242,Large Cap,33.7859,Axis Small Cap Fund - Regular - Growth,66.5834,26-35,96.06
+2025,197,279,167,13505.2096,18992635,11462608,7530027,96409.3147,11.875,83.5748,Large Cap,25.5707,Axis Midcap Fund - Regular - Growth,69.5431,26-35,3.94

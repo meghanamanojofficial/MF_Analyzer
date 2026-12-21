@@ -1,0 +1,7 @@
+cohort_quarter,investors,transactions,sip_txns,avg_sip_amount_inr,total_invested_inr,total_redeemed_inr,net_invested_inr,invested_per_investor_inr,sip_share_of_invested_pct,equity_share_of_invested_pct,top_sub_category,top_sub_category_share_pct,top_fund,t30_investor_pct,most_common_age_group,active_2024Q1_pct,active_2024Q2_pct,active_2024Q3_pct,active_2024Q4_pct,active_2025Q1_pct,active_2025Q2_pct
+2024Q1,3236,25104,15101,10975.4465,1736326047,961609907,774716140,536565.5275,9.5455,84.547,Large Cap,33.998,Axis Small Cap Fund - Regular - Growth,66.44,26-35,100.0,70.9209,70.4883,69.4994,69.623,55.1607
+2024Q2,971,5488,3300,11090.8797,386673655,202525652,184148003,398222.0958,9.4653,82.856,Large Cap,33.2136,ICICI Pru Liquid Fund - Regular - Growth,67.1473,26-35,,100.0,63.1308,63.8517,60.1442,48.7127
+2024Q3,410,1454,868,10833.8963,103138100,52144264,50993836,251556.3415,9.1177,83.9445,Large Cap,33.9098,SBI Bluechip Fund - Regular Plan - Growth,63.9024,26-35,,,100.0,47.8049,46.3415,38.2927
+2024Q4,186,453,280,11550.6393,31924502,16783060,15141442,171637.1075,10.1307,85.3999,Large Cap,28.7799,Kotak Flexicap Fund - Regular - Growth,72.043,26-35,,,,100.0,40.3226,26.3441
+2025Q1,137,214,123,13857.6911,15856800,8456288,7400512,115743.0657,10.7493,85.613,Large Cap,25.6218,Axis Midcap Fund - Regular - Growth,69.3431,26-35,,,,,100.0,24.0876
+2025Q2,60,65,44,12519.8636,3135835,3006320,129515,52263.9167,17.5671,73.2685,Large Cap,25.3126,HDFC Mid-Cap Opportunities Fund - Direct - Growth,70.0,36-45,,,,,,100.0
