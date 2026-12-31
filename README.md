@@ -152,3 +152,10 @@ reports/         final report and deck, data quality and cleaning logs, metric C
 tests/           unit tests
 logs/            scheduled NAV update logs (not committed)
 ```
+
+## Submission notes
+
+- **Dashboard:** built in Streamlit (`streamlit run dashboard/app.py`) with 6 pages: the 4 pages from the brief (Industry Overview, Fund Performance, Investor Analytics, SIP & Market Trends) plus Projections and Portfolio Optimiser. Exports are in `dashboard/Dashboard.pdf` and `dashboard/screenshots/`. A page-by-page Power BI build guide is in `dashboard/POWERBI_SPEC.md`; the `.pbix` file is not included yet.
+- **Data caveat:** the provided dataset is simulated. Fund returns are uncorrelated with the benchmarks, so alpha and beta are not meaningful. Fund metrics are computed from the NAV history (Day 4), not taken from `07_scheme_performance.csv`.
+- **Notebooks:** numbered in order. `03_eda_analysis` is the EDA notebook, `04_performance_analytics` the performance metrics, and `05_advanced_analytics` the VaR/CVaR, cohort and HHI work.
+- **Database:** `*.db` files are git-ignored, as the brief asks. Rebuild it with `python run_pipeline.py`. The Drive submission includes the built `bluestock_mf.db`.
