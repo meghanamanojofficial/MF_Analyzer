@@ -7,7 +7,7 @@ Day 5: the 4-page interactive dashboard (plus two bonus pages: Projections with 
 | `app.py` | Streamlit app: Industry Overview, Fund Performance, Investor Analytics, SIP & Market Trends. Each page has KPI cards and 2-4 slicers in the sidebar. Clicking a scorecard row on page 2 drills through to that fund's NAV vs benchmark chart. Page 5, Projections, is a Monte Carlo fan chart (slicers: sub-category, fund, amount, horizon) with a peer comparison. Page 6, Portfolio Optimiser, computes the Markowitz frontier live for 2-8 chosen funds (slicers: funds, lookback, weights to show). |
 | `prepare_dashboard_data.py` | Builds the dashboard-ready CSVs in `data/` from `data/processed/` and `reports/performance/`. |
 | `data/` | 11 flat tables (fund dimension, scorecard, NAV vs benchmark, industry AUM, SIP vs Nifty, category inflows, folios, transactions, KPI summary, and the Monte Carlo bands and year-end summary for all 40 funds). Power BI imports these directly. |
-| `POWERBI_SPEC.md` | Page-by-page build spec for `bluestock_mf_dashboard.pbix`: model, DAX measures, theme, visuals, slicers, drill-through. |
+| `POWERBI_SPEC.md` | Page-by-page build spec for `bluestock_mf.pbix` (the built file, with `PowerBI_Dashboard.pdf`): model, DAX measures, theme, visuals, slicers, drill-through. |
 | `export_dashboard.py` | Screenshots each Streamlit page with headless Chromium and combines them into `Dashboard.pdf`. |
 | `screenshots/` | One PNG per page. |
 | `Dashboard.pdf` | All 6 pages in one PDF. |
