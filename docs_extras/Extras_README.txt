@@ -22,3 +22,5 @@ Scheduled NAV update   1_Source_Code/scripts/scheduled_nav_update.py (code and d
 Streamlit app          1_Source_Code/dashboard/app.py (requirements already slimmed for
                        Streamlit Community Cloud). Deployment needs the author's GitHub
                        sign-in at share.streamlit.io, so it is not deployed yet.
+
+Live Streamlit dashboard (deployed): https://mfanalyzer-yjymud7c4vkqvxfsqwkkwu.streamlit.app/

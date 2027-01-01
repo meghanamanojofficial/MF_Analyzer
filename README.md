@@ -1,5 +1,8 @@
 # MF_Analyzer
 
+**Live dashboard:** https://mfanalyzer-yjymud7c4vkqvxfsqwkkwu.streamlit.app/
+
+
 Mutual Fund Analytics Platform: Bluestock Fintech Data Analyst Internship, Capstone Project 1.
 
 An end-to-end analytics pipeline over 40 mutual fund schemes (Jan 2022 to May 2026): data validation and ETL into a SQLite star schema, SQL analysis, EDA, fund performance and risk metrics, a 4-page interactive dashboard, advanced risk and investor analytics, a fund recommender, a Flask JSON API, and a final report and deck.
